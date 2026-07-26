@@ -1,0 +1,45 @@
+; --------------------------------------------------
+;
+; MMU BOARD EQUATES
+;
+MMU_MMUBOARD                    EQU 60
+MMU_IO_WRITE_REG_PAGE           EQU P4
+MMU_IO_ENABLE_MMU               EQU P5
+MMU_IO_DISABLE_MMU              EQU P6
+MMU_IO_LATCH_REG_PAGE           EQU P7
+
+MMU_NUL_ARG                     EQU $00
+
+MMU_ARG_R0                      EQU $00
+MMU_ARG_R1                      EQU $10
+MMU_ARG_R2                      EQU $20
+MMU_ARG_R3                      EQU $30
+MMU_ARG_R4                      EQU $40
+MMU_ARG_R5                      EQU $50
+MMU_ARG_R6                      EQU $60
+MMU_ARG_R7                      EQU $70
+MMU_ARG_R8                      EQU $80
+MMU_ARG_R9                      EQU $90
+MMU_ARG_R10                     EQU $A0
+MMU_ARG_R11                     EQU $B0
+MMU_ARG_R12                     EQU $C0
+MMU_ARG_R13                     EQU $D0
+MMU_ARG_R14                     EQU $E0
+MMU_ARG_R15                     EQU $F0
+
+MMU_PAGE_0                      EQU $00
+MMU_PAGE_1                      EQU $01
+MMU_PAGE_2                      EQU $02
+MMU_PAGE_3                      EQU $03
+MMU_PAGE_4                      EQU $04
+MMU_PAGE_5                      EQU $05
+MMU_PAGE_6                      EQU $06
+MMU_PAGE_7                      EQU $07
+MMU_PAGE_8                      EQU $08
+MMU_PAGE_9                      EQU $09
+MMU_PAGE_10                     EQU $0A
+MMU_PAGE_11                     EQU $0B
+MMU_PAGE_12                     EQU $0C
+MMU_PAGE_13                     EQU $0D
+MMU_PAGE_14                     EQU $0E  
+MMU_PAGE_15                     EQU $0F

@@ -1,0 +1,318 @@
+  PAGE
+
+; --------------------------------------------------
+;
+; TOKEN MASTER TABLE
+;
+; EACH ENTRY:
+; BYTE 1     : TOKEN CODE
+; BYTE 2     : TOKEN STRING LENGTH
+; BYTES 3-10 : TOKEN STRING (NUL PADDED)
+; BYTE 11    : NUL BYTE
+; ----- EXTRA BYTES FOLLOW -----
+; BYTE 12    : LIST FLAGS %00000001 PRINT SPACE AFTER
+;                         %00000010 PRINT SPACE BEFORE
+;
+MYB_TOKEN_MASTER_TAB:
+  BYTE MYB_TK_VAR
+  BYTE $03
+  BYTE 'VAR'
+  BYTE 0,0,0,0,0,0
+  BYTE $01
+  ;--
+  ;--
+  BYTE MYB_TK_VAR_TYPE_INTEGER
+  BYTE $07
+  BYTE 'INTEGER'
+  BYTE 0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_VAR_TYPE_FLOAT
+  BYTE $05
+  BYTE 'FLOAT'
+  BYTE 0,0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_VAR_TYPE_BOOLEAN
+  BYTE $07
+  BYTE 'BOOLEAN'
+  BYTE 0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_VAR_TYPE_STRING
+  BYTE $06
+  BYTE 'STRING'
+  BYTE 0,0,0
+  BYTE $01
+  ;--
+  ;--
+  BYTE MYB_TK_VAR_ARRAY_INTEGER
+  BYTE $06
+  BYTE 'ARRINT'
+  BYTE 0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_VAR_ARRAY_FLOAT
+  BYTE $06
+  BYTE 'ARRFLT'
+  BYTE 0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_VAR_ARRAY_BOOLEAN
+  BYTE $06
+  BYTE 'ARRBOL'
+  BYTE 0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_VAR_ARRAY_STRING
+  BYTE $06
+  BYTE 'ARRSTR'
+  BYTE 0,0,0
+  BYTE $01
+  ;--
+  ;--
+  BYTE MYB_TK_RUN
+  BYTE $03
+  BYTE 'RUN'
+  BYTE 0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_LIST
+  BYTE $04
+  BYTE 'LIST'
+  BYTE 0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_QUIT
+  BYTE $04
+  BYTE 'QUIT'
+  BYTE 0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_DUMP
+  BYTE $04
+  BYTE 'DUMP'
+  BYTE 0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_NEW
+  BYTE $03
+  BYTE 'NEW'
+  BYTE 0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_MEM
+  BYTE $03
+  BYTE 'MEM'
+  BYTE 0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_VARS
+  BYTE $04
+  BYTE 'VARS'
+  BYTE 0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_PRINT
+  BYTE $05
+  BYTE 'PRINT'
+  BYTE 0,0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_GOTO
+  BYTE $04
+  BYTE 'GOTO'
+  BYTE 0,0,0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_REM
+  BYTE $03
+  BYTE 'REM'
+  BYTE 0,0,0,0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_CHR
+  BYTE $03
+  BYTE 'CHR'
+  BYTE 0,0,0,0,0,0
+  BYTE $00
+  ;--
+  ;--
+  BYTE MYB_TK_FOR
+  BYTE $03
+  BYTE 'FOR'
+  BYTE 0,0,0,0,0,0
+  BYTE $01
+  ;--
+  BYTE MYB_TK_TO
+  BYTE $02
+  BYTE 'TO'
+  BYTE 0,0,0,0,0,0,0
+  BYTE $03
+  ;--
+  BYTE MYB_TK_STEP
+  BYTE $04
+  BYTE 'STEP'
+  BYTE 0,0,0,0,0
+  BYTE $03
+  ;--
+  BYTE MYB_TK_NEXT
+  BYTE $04
+  BYTE 'NEXT'
+  BYTE 0,0,0,0,0
+  BYTE $01
+  ;--
+  ;--
+  BYTE MYB_TK_SYM_COMMA
+  BYTE $01
+  BYTE ','
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_SEMICOLON
+  BYTE $01
+  BYTE ';'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_PLUS
+  BYTE $01
+  BYTE '+'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_MINUS
+  BYTE $01
+  BYTE '-'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_EQUAL
+  BYTE $01
+  BYTE '='
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $03
+  ;--
+  BYTE MYB_TK_SYM_COLON
+  BYTE $01
+  BYTE ':'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_UNARY_PLUS
+  BYTE $01
+  BYTE '+'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_UNARY_MINUS
+  BYTE $01
+  BYTE '-'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_LFT_PAREN
+  BYTE $01
+  BYTE '('
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_RGT_PAREN
+  BYTE $01
+  BYTE ')'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_MULT
+  BYTE $01
+  BYTE '*'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_DIVIDE
+  BYTE $01
+  BYTE '/'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_POWER
+  BYTE $01
+  BYTE '^'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_LFT_BRACE
+  BYTE $01
+  BYTE '{'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  BYTE MYB_TK_SYM_RGT_BRACE
+  BYTE $01
+  BYTE '}'
+  BYTE 0,0,0,0,0,0,0,0
+  BYTE $00
+  ;--
+  ;--
+  BYTE $FF
+  BYTE $FF
+
+; --------------------------------------------------
+;
+; SYMBOL PRIORITIES
+;
+MYB_SYMBOL_PRIORITIES:
+  BYTE $00 ; 22 " MYB_TK_SYM_QUOTE_START
+  BYTE $00 ; 22 " MYB_TK_SYM_QUOTE_END  
+  BYTE $00 ; 23 # MYB_TK_SYM_POUND      
+  BYTE $00 ; 24 $ MYB_TK_SYM_DOLLAR     
+  BYTE $00 ; 25 % MYB_TK_SYM_PERCENT    
+  BYTE $00 ; 26 & MYB_TK_SYM_AMPERSAND  
+  BYTE $00 ; 27 ' MYB_TK_SYM_APOST      
+  BYTE $00 ; 28 ( MYB_TK_SYM_LFT_PAREN  
+  BYTE $00 ; 29 ) MYB_TK_SYM_RGT_PAREN  
+  BYTE $02 ; 2A * MYB_TK_SYM_MULT       
+  BYTE $01 ; 2B + MYB_TK_SYM_PLUS       
+  BYTE $00 ; 2C , MYB_TK_SYM_COMMA      
+  BYTE $01 ; 2D - MYB_TK_SYM_MINUS      
+  BYTE $00 ; 2E . MYB_TK_SYM_PERIOD     
+  BYTE $02 ; 2F / MYB_TK_SYM_DIVIDE     
+  BYTE $00 ; 3A : MYB_TK_SYM_COLON      
+  BYTE $00 ; 3B ; MYB_TK_SYM_SEMICOLON  
+  BYTE $00 ; 3C < MYB_TK_SYM_LT           
+  BYTE $00 ; 3D = MYB_TK_SYM_EQUAL      
+  BYTE $00 ; 3E > MYB_TK_SYM_GT         
+  BYTE $00 ; 40 @ MYB_TK_SYM_AT         
+  BYTE $00 ; 5B [ MYB_TK_SYM_LFT_BCK    
+  BYTE $00 ; 5D ] MYB_TK_SYM_RGT_BCK    
+  BYTE $03 ; 5E ^ MYB_TK_SYM_POWER        
+  BYTE $05 ; 2D - MYB_TK_SYM_UNARY_MINUS
+  BYTE $05 ; 2B + MYB_TK_SYM_UNARY_PLUS
+
+; --------------------------------------------------
+;
+; DYNAMIC FUNCTION CALLS
+;
+MYB_DYN_FUNCTION_TAB:
+
+; --------------------------------------------------
+;
+; VARIABLE TYPE TABLE - USED IN VARS
+;
+MYB_VAR_TYPE_TAB:
+  TEXT 'INTEGER'
+  BYTE UART_NUL
+  TEXT 'FLOAT  '
+  BYTE UART_NUL
+  TEXT 'BOOLEAN'
+  BYTE UART_NUL
+  TEXT 'STRING '
+  BYTE UART_NUL
+  TEXT 'LIT INT'
+  BYTE UART_NUL
+  TEXT 'LIT FLT'
+  BYTE UART_NUL
+  TEXT 'LIT BOL'
+  BYTE UART_NUL
+  TEXT 'LIT STR'
+  BYTE UART_NUL

@@ -1,0 +1,59 @@
+; --------------------------------------------------
+;
+; UART BOARD EQUATES
+;
+UART_UARTBOARD                  EQU 2
+
+UART_IO_READ_BYTE               EQU P6
+UART_IO_WRITE_BYTE              EQU P6
+
+UART_ESC                        EQU $1B
+UART_ESC_LB                     EQU $1B5B
+UART_NUL                        EQU $00
+UART_CRLF                       EQU $0D0A
+UART_CR                         EQU $0D
+UART_LF                         EQU $0A
+UART_DEL                        EQU $7F
+UART_BS                         EQU $08
+UART_SPACE                      EQU $20
+
+UART_QUOTE                      EQU $22
+UART_POUND                      EQU $23
+UART_DOLLAR                     EQU $24
+UART_PERCENT                    EQU $25
+UART_AMPERSAND                  EQU $26
+UART_APOST                      EQU $27
+UART_LEFT_PAREN                 EQU $28
+UART_RIGHT_PAREN                EQU $29
+UART_MULT                       EQU $2A
+UART_PLUS                       EQU $2B
+UART_COMMA                      EQU $2C
+UART_MINUS                      EQU $2D
+UART_PERIOD                     EQU $2E
+UART_DIVIDE                     EQU $2F
+UART_COLON                      EQU $3A
+UART_SEMICOLON                  EQU $3B
+UART_LESS_THAN                  EQU $3C
+UART_EQUAL                      EQU $3D
+UART_GREATER_THAN               EQU $3E
+UART_AT                         EQU $40
+UART_LEFT_SQUARE                EQU $5B
+UART_RIGHT_SQUARE               EQU $5D
+UART_POWER                      EQU $5E
+UART_LFT_BRACE                  EQU $7B
+UART_RGT_BRACE                  EQU $7D
+
+
+UART_ESC_TD                     EQU $01
+UART_ESC_BYTE                   EQU $11
+UART_ESC_WORD                   EQU $12
+UART_ESC_NTSTRING               EQU $13
+UART_ESC_REPEAT                 EQU $14
+UART_ESC_MNSTRING               EQU $15
+UART_ESC_RPNSTRING              EQU $16
+UART_ESC_BYTE_RP                EQU $17
+UART_ESC_BYTE_DECIMAL           EQU $18
+UART_ESC_BYTE_DECIMAL_ZB        EQU $19
+UART_ESC_BYTE_DECIMAL_ZI        EQU $1A
+UART_ESC_BSTRING                EQU $1C
+UART_ESC_CHAR                   EQU $1D

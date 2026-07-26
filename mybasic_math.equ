@@ -1,0 +1,127 @@
+; --------------------------------------------------
+;
+; MATH AREA EQUATES
+;
+;-- RESULT CODE
+MYB_MATH_RC                               EQU $00
+;-- ARGUMENT 1
+MYB_MATH_ARG11                            EQU $01
+MYB_MATH_ARG12                            EQU $02
+MYB_MATH_ARG13                            EQU $03
+MYB_MATH_ARG14                            EQU $04
+;-- ARGUMENT 2
+MYB_MATH_ARG21                            EQU $05
+MYB_MATH_ARG22                            EQU $06
+MYB_MATH_ARG23                            EQU $07
+MYB_MATH_ARG24                            EQU $08
+;-- ARGUMENT 3
+MYB_MATH_ARG31                            EQU $09
+MYB_MATH_ARG32                            EQU $0A
+MYB_MATH_ARG33                            EQU $0B
+MYB_MATH_ARG34                            EQU $0C
+;-- RESULT 1
+MYB_MATH_RES1                             EQU $0D
+MYB_MATH_RES2                             EQU $0E
+MYB_MATH_RES3                             EQU $0F
+MYB_MATH_RES4                             EQU $10
+;-- QUOTIENT
+MYB_MATH_QUT1                             EQU $11
+MYB_MATH_QUT2                             EQU $12
+MYB_MATH_QUT3                             EQU $13
+MYB_MATH_QUT4                             EQU $14
+;-- REMAINDER
+MYB_MATH_REM1                             EQU $15
+MYB_MATH_REM2                             EQU $16
+MYB_MATH_REM3                             EQU $17
+MYB_MATH_REM4                             EQU $18
+;-- INTEGER WORK
+MYB_MATH_PARSED_INT                       EQU $19
+;-- FLOATING POINT WORK
+MYB_MATH_FP_WHOLE                         EQU $1D
+MYB_MATH_FP_DECIMAL                       EQU $21
+MYB_MATH_FP_SIGN                          EQU $25
+MYB_MATH_FP_FRAC_DIGITS                   EQU $26
+MYB_MATH_FP_SEEN_DOT                      EQU $27
+MYB_MATH_FP_WHOLE_MANT                    EQU $28
+MYB_MATH_FP_DECIMAL_MANT                  EQU $2C
+MYB_MATH_FP_OVFL_VALUE                    EQU $2F
+MYB_MATH_FP_WHOLE_BIT_CNT                 EQU $33
+MYB_MATH_FP_BIASED_EXP                    EQU $34
+MYB_MATH_FP_BUILD                         EQU $35
+;-- NEW FLOATING POINT WORK
+MYB_MATH_FP_DA                            EQU $39
+MYB_MATH_FP_FDC                           EQU $3D
+MYB_MATH_FP_EVA                           EQU $3E
+MYB_MATH_FP_FLAGS                         EQU $40
+MYB_MATH_FP_FINAL                         EQU $41
+MYB_MATH_FP_SCR_DIV_MUL                   EQU $45
+MYB_MATH_FP_BIN_MANT                      EQU $4D
+MYB_MATH_FP_BIN_EXP                       EQU $51
+MYB_MATH_FP_TR                            EQU $53
+MYB_MATH_FP_HIGH_BIT                      EQU $59
+MYB_MATH_FP_EXP_ADJ                       EQU $5A
+;-- FP ROUTINE AREAS
+MYB_MATH_FP_A                             EQU $5B
+MYB_MATH_FP_B                             EQU $60
+MYB_MATH_FP_T                             EQU $65
+MYB_MATH_FP_BUF                           EQU $6B
+MYB_MATH_FP_DECEXP                        EQU $6F
+MYB_MATH_FP_P                             EQU $70
+MYB_MATH_FP_M                             EQU $71
+MYB_MATH_FP_DIGITS                        EQU $77
+MYB_MATH_FP_SIGN_SAVE                     EQU $85
+;-- SCRATCH AREAS
+MYB_MATH_SA_1                             EQU $86
+MYB_MATH_SA_2                             EQU $87
+MYB_MATH_SA_3                             EQU $88
+MYB_MATH_SA_4                             EQU $89
+;-- BASE CONVERSION VALUES
+MYB_MATH_CONV_ARG11                       EQU $8A
+MYB_MATH_CONV_ARG12                       EQU $8B
+MYB_MATH_CONV_ARG13                       EQU $8C
+MYB_MATH_CONV_ARG14                       EQU $8D
+;-- TEMP DIGIT WORK
+MYB_MATH_TD1                              EQU $8E
+MYB_MATH_TD2                              EQU $9A
+MYB_MATH_TD3                              EQU $A6
+MYB_MATH_TD4                              EQU $B2
+;-- INT32 TO BCD
+MYB_MATH_I2B_BCD1                         EQU $BE
+MYB_MATH_I2B_BCD2                         EQU $BF
+MYB_MATH_I2B_BCD3                         EQU $C0
+MYB_MATH_I2B_BCD4                         EQU $C1
+MYB_MATH_I2B_BCD5                         EQU $C2
+MYB_MATH_I2B_INT1                         EQU $C3
+MYB_MATH_I2B_INT2                         EQU $C4
+MYB_MATH_I2B_INT3                         EQU $C5
+MYB_MATH_I2B_INT4                         EQU $C6
+
+; FP ROUTINE AREAS 
+; FP_A      (unpacked operand A)      5
+; FP_B      (unpacked operand B)      5
+; FP_T      (unpacked temporary)      6
+; FP_BUF    (packed result)           4
+; FP_DECEXP (decimal exponent)        1
+; FP_P      (shift count)             1 
+; FP_M      (40-bit working mantissa) 6
+; FP_DIGITS (output buffer)          14 
+;                                    42
+
+; Unpacked layout:
+; +0  sign        (0x00 or 0x01)
+; +1  exponent    (biased, 0x00-0xFF)
+; +2  mant[22:16] (with leading 1 restored, 0x80-0xFF)
+; +3  mant[15:8]
+; +4  mant[7:0]
+
+
+; --------------------------------------------------
+;
+; MISCELLANEOUS MATH EQUATES
+;
+MYB_MATH_CMP_SIGNED                       EQU $01
+MYB_MATH_CMP_UNSIGNED                     EQU $00
+MYB_MATH_TD_SIZE                          EQU $0C
+;--
+MYB_MATH_TRUE                             EQU $01
+MYB_MATH_FALSE                            EQU $00

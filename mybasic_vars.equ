@@ -1,0 +1,29 @@
+; --------------------------------------------------
+;
+; VARIABLE EQUATES
+;
+VARS_CELL_LENGTH                EQU $20
+VARS_CELL_DELETED               EQU $FF
+
+VARS_CELL_KEY_LENGTH            EQU $00
+VARS_CELL_HASH_LOW              EQU $01
+VARS_CELL_HIGH_HIGH             EQU $02
+VARS_CELL_IDENT_NAME            EQU $03
+VARS_CELL_TYPE                  EQU $13
+;--
+VARS_CELL_VAL1                  EQU $14
+VARS_CELL_BOOLEAN               EQU $14
+VARS_CELL_ADDR_P                EQU $14
+;--
+VARS_CELL_VAL2                  EQU $15
+VARS_CELL_ADDR_H                EQU $15
+;--
+VARS_CELL_VAL3                  EQU $16
+VARS_CELL_ADDR_L                EQU $16
+;--
+VARS_CELL_VAL4                  EQU $17
+VARS_CELL_LENGTH_H              EQU $17
+;--
+VARS_CELL_LENGTH_L              EQU $18
+VARS_CELL_RUN_ID                EQU $19
+
