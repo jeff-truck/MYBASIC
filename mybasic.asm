@@ -1,3 +1,8 @@
+  ; Copyright (c) 2026 Jeffrey M. Truck
+  ; This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+  ; To view a copy of this license, visit http://creativecommons.org.
+
+
   CPU 1802
 
   INCL "C:\\Users\\Jeff\\Desktop\\SuperElfRepair\\a18\\source\\MYBASIC\\mybasic.equ"
