@@ -1,0 +1,3 @@
+sendln "SF 02,0000"
+pause 1
+xmodemsend 'C:\Users\Jeff\Desktop\SuperElfRepair\a18\output\mybasic.bin' 1

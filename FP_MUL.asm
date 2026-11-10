@@ -1,0 +1,451 @@
+; --------------------------------------------------
+;
+; P_MATH_004_400_FP_MUL
+;
+; MULTIPLY TWO FLOATING POINT VALUES
+;
+; PUSH ARGUMENTS
+;   TOS   = OPERAND A (IEEE 754)
+;   TOS-1 = OPERAND B (IEEE 754)
+;
+; PULL ARGUMENTS
+;   TOS = RESULT (IEEE 754)
+;
+; RESULT SIGN     = SIGN_A XOR SIGN_B
+; RESULT EXPONENT = EXP_A + EXP_B - 127
+; RESULT MANTISSA = TOP 24 BITS OF MANT_A * MANT_B
+;
+; --------------------------------------------------
+R_MATH_004_400_MATH             EQU R11
+R_MATH_004_400_DATA             EQU R10
+R_MATH_004_400_LCV_L            EQU R15
+
+R_MATH_004_400_SIGN_H           EQU R10
+R_MATH_004_400_TEMP_L           EQU R12
+R_MATH_004_400_BIAS_EXP_H       EQU R12
+R_MATH_004_400_MANT_23_16_H     EQU R13
+R_MATH_004_400_MANT_15_8_L      EQU R13
+R_MATH_004_400_MANT_7_0_H       EQU R14
+R_MATH_004_400_GRD_RND_L        EQU R14
+
+P_MATH_004_400_FP_MUL:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SET_PAGES
+  BYTE MMU_ARG_R10 + MYB_INT_WORK_PG
+  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  BYTE $FF
+
+  SEX R_INTR_PARM_STACK
+
+  ; -----------------------------------------------
+  ; STEP 1: UNPACK BOTH OPERANDS INTO FP_A AND FP_B
+  ; -----------------------------------------------
+  
+  CALL P_MATH_004_375_FP_UNPACK2
+
+  ; -----------------------------------------------
+  ; STEP 2: COMPUTE RESULT SIGN = SIGN_A XOR SIGN_B
+  ; -----------------------------------------------
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_400_MATH
+  LDI MYB_MATH_FP_A
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = SIGN_A
+  STR R_INTR_PARM_STACK         ; SAVE TO PARM STACK
+  LDI MYB_MATH_FP_B
+  PLO R_MATH_004_400_MATH
+  LDN R_MATH_004_400_MATH       ; D = SIGN_B
+  XOR                           ; D = SIGN_A XOR SIGN_B
+  STXD                          ; SAVE RESULT SIGN TO PARM STACK
+  
+  ; PARM STACK SO FAR
+  ; -----------------------
+  ;        RESULT SIGN
+  ; TOS -> XXX
+
+  ; -----------------------------------------------
+  ; STEP 3: COMPUTE RESULT EXPONENT
+  ;         = EXP_A + EXP_B - 127
+  ; -----------------------------------------------
+  LDI MYB_MATH_FP_A+1
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = EXP_A
+  STR R_INTR_PARM_STACK         ; SAVE TO PARM STACK
+  ;--
+  LDI MYB_MATH_FP_B+1
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = EXP_B
+  ADD                           ; D = EXP_A + EXP_B
+  SMI $7F                       ; D = EXP_A + EXP_B - 127
+  STXD                          ; SAVE RESULT EXPONENT TO PARM STACK
+
+  ; PARM STACK SO FAR
+  ; -----------------------
+  ;        RESULT SIGN
+  ;        RESULT EXPONENT
+  ; TOS -> XXX
+
+  ; CHECK FOR OVERFLOW/UNDERFLOW
+  BDF L_MATH_004_400_EXP_OK     ; DF=1: NO BORROW, EXPONENT VALID
+  LBZ L_MATH_004_400_ZERO       ; EXPONENT = 0: UNDERFLOW
+  
+  ; OVERFLOW CHECK
+  SMI $FF
+  LBZ L_MATH_004_400_INF        ; EXPONENT = 0xFF: OVERFLOW
+
+L_MATH_004_400_EXP_OK:
+
+  ; -----------------------------------------------
+  ; STEP 4: INITIALISE FP_M TO ZERO (48 BITS)
+  ; -----------------------------------------------
+
+  LDI MYB_MATH_FP_M
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDI $00
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+
+  ; -----------------------------------------------
+  ; STEP 5: COPY MANTISSA_A INTO FP_T+3..FP_T+5
+  ;         ZERO UPPER BYTES FP_T+0..FP_T+2
+  ; -----------------------------------------------
+  
+  LDI MYB_MATH_FP_T
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDI $00
+  STR R_MATH_004_400_MATH       ; FP_T+0 = 0
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH       ; FP_T+1 = 0
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH       ; FP_T+2 = 0
+  INC R_MATH_004_400_MATH
+
+  LDI MYB_MATH_FP_A+2
+  PLO R_MATH_004_400_DATA       ; R10 -> FP_A+2 (MANT_A[22:16])
+  ;--
+  LDA R_MATH_004_400_DATA       ; D = MANT_A[22:16]; R10++
+  STR R_MATH_004_400_MATH       ; FP_T+3 = MANT_A[22:16]
+  INC R_MATH_004_400_MATH
+  LDA R_MATH_004_400_DATA       ; D = MANT_A[15:8]; R10++
+  STR R_MATH_004_400_MATH       ; FP_T+4 = MANT_A[15:8]
+  INC R_MATH_004_400_MATH
+  LDN R_MATH_004_400_DATA       ; D = MANT_A[7:0]
+  STR R_MATH_004_400_MATH       ; FP_T+5 = MANT_A[7:0]
+
+  ; -----------------------------------------------
+  ; STEP 6: SET UP LOOP COUNTER = 24
+  ; -----------------------------------------------
+  LDI $18                       ; 24 ITERATIONS
+  PLO R_MATH_004_400_LCV_L
+
+  ; -----------------------------------------------
+  ; STEP 7: MULTIPLY LOOP
+  ; -----------------------------------------------
+  
+L_MATH_004_400_LOOP:
+
+  ; SHIFT FP_M LEFT 1 (48-BIT)
+  LDI MYB_MATH_FP_M+5
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHL
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  
+  ; R_MATH NOW POINTS AT FP_M+0
+
+  ; SHIFT FP_T LEFT 1 (24-BIT, BYTES FP_T+3..FP_T+5)
+  LDI MYB_MATH_FP_T+5
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHL
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+
+  ; CARRY OUT OF FP_T+3 IS IN DF
+
+  ; IF NO CARRY, SKIP ADD
+  LBNF L_MATH_004_400_NOADD
+
+  ; ADD MANTISSA_B TO FP_M+3..FP_M+5
+  ; WITH CARRY INTO FP_M+2..FP_M+0
+  ; USE SEX TRICK: POINT X AT FP_B MANTISSA
+  LDI MYB_MATH_FP_B+4
+  PLO R_MATH_004_400_DATA       ; R10 -> FP_B+4 (MANT_B LSB)
+  ;--
+  SEX R_MATH_004_400_DATA       ; X = R10 (B SOURCE)
+
+  LDI MYB_MATH_FP_M+5
+  PLO R_MATH_004_400_MATH       ; R11 -> FP_M+5 (RESULT LSB)
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = FP_M+5
+  ADD                           ; D = FP_M+5 + [X=FP_B+4]
+  STR R_MATH_004_400_MATH       ; FP_M+5 = RESULT
+  ;--
+  DEC R_MATH_004_400_MATH       ; R11 -> FP_M+4
+  DEC R_MATH_004_400_DATA       ; R10 -> FP_B+3
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = FP_M+4
+  ADC                           ; D = FP_M+4 + [X=FP_B+3] + CARRY
+  STR R_MATH_004_400_MATH       ; FP_M+4 = RESULT
+  ;--
+  DEC R_MATH_004_400_MATH       ; R11 -> FP_M+3
+  DEC R_MATH_004_400_DATA       ; R10 -> FP_B+2
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = FP_M+3
+  ADC                           ; D = FP_M+3 + [X=FP_B+2] + CARRY
+  STR R_MATH_004_400_MATH       ; FP_M+3 = RESULT
+  ;--
+  DEC R_MATH_004_400_MATH       ; R11 -> FP_M+2
+
+  ; PROPAGATE CARRY INTO UPPER BYTES IF NEEDED
+  LBNF L_MATH_004_400_NOADD    ; NO CARRY, DONE
+  ;--  
+  LDN R_MATH_004_400_MATH       ; D = FP_M+2
+  ADCI $00                      ; D = FP_M+2 + CARRY
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LBNF L_MATH_004_400_NOADD
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = FP_M+1
+  ADCI $00
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LBNF L_MATH_004_400_NOADD
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = FP_M+0
+  ADCI $00
+  STR R_MATH_004_400_MATH
+
+L_MATH_004_400_NOADD:
+
+  SEX R_INTR_PARM_STACK         ; RESTORE X TO PARM STACK
+
+  ; DECREMENT LOOP COUNTER
+  DEC R_MATH_004_400_LCV_L
+  GLO R_MATH_004_400_LCV_L
+  LBNZ L_MATH_004_400_LOOP
+
+  ; -----------------------------------------------
+  ; STEP 8: NORMALISE
+  ; IF BIT 47 (BIT 7 OF FP_M+0) == 0:
+  ;   SHIFT FP_M LEFT 1
+  ;   DECREMENT RESULT EXPONENT
+  ; -----------------------------------------------
+  
+  LDI MYB_MATH_FP_M
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH       ; D = FP_M+0
+  ANI $80                       ; TEST BIT 7
+  LBNZ L_MATH_004_400_NORMALISED
+
+  ; SHIFT FP_M LEFT 1 (48-BIT)
+  LDI MYB_MATH_FP_M+5
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHL
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+  ;--
+  DEC R_MATH_004_400_MATH
+  ;--
+  LDN R_MATH_004_400_MATH
+  SHLC
+  STR R_MATH_004_400_MATH
+
+  ; PARM STACK SO FAR
+  ; -----------------------
+  ;        RESULT SIGN
+  ;        RESULT EXPONENT
+  ; TOS -> XXX
+  
+  ; DECREMENT RESULT EXPONENT (ON PARM STACK)
+  IRX                           ; R7 -> RESULT EXPONENT
+  LDX                           ; D = RESULT EXPONENT
+  SMI $01                       ; D = EXPONENT - 1
+  STXD                          ; SAVE BACK, R7--
+
+  ; PARM STACK SO FAR
+  ; -----------------------
+  ;        RESULT SIGN
+  ;        RESULT EXPONENT
+  ; TOS -> XXX
+
+L_MATH_004_400_NORMALISED:
+
+  ; -----------------------------------------------
+  ; STEP 9: PACK RESULT
+  ; RETRIEVE SIGN AND EXPONENT FROM PARM STACK
+  ; MANTISSA FROM FP_M+0..FP_M+2
+  ; PACK INTO FP_BUF AND PUSH ONTO PARM STACK
+  ; -----------------------------------------------
+  ; PARM STACK CURRENTLY HAS:
+  ;   [R7+1] = RESULT EXPONENT
+  ;   [R7+2] = RESULT SIGN
+  ; RETRIEVE THEM
+  IRX                           ; R7 -> RESULT EXPONENT
+  LDXA                          ; D = RESULT EXPONENT, R7++
+  PHI R_MATH_004_400_BIAS_EXP_H ; R12.1 = BIASED EXPONENT
+  LDX                           ; D = RESULT SIGN
+  PHI R_MATH_004_400_SIGN_H     ; R10.1 = SIGN
+
+  ; GET MANTISSA FROM FP_M+0..FP_M+2
+  LDI MYB_MATH_FP_M
+  PLO R_MATH_004_400_MATH
+  LDA R_MATH_004_400_MATH
+  PHI R_MATH_004_400_MANT_23_16_H ; R13.1 = MANT[22:16]
+  LDA R_MATH_004_400_MATH
+  PLO R_MATH_004_400_MANT_15_8_L  ; R13.0 = MANT[15:8]
+  LDA R_MATH_004_400_MATH
+  PHI R_MATH_004_400_MANT_7_0_H   ; R14.1 = MANT[7:0]
+  LDI $00
+  PLO R_MATH_004_400_GRD_RND_L    ; R14.0 = GUARD BITS
+
+  ; CALL FP_PACK TO ASSEMBLE AND PUSH RESULT
+  CALL P_MATH_004_360_FP_PACK
+
+  RETN
+
+  ; -----------------------------------------------
+  ; SPECIAL CASES
+  ; -----------------------------------------------
+L_MATH_004_400_ZERO:
+
+  ; PUSH 0.0 ONTO PARM STACK
+  IRX                           ; CLEAN UP PARM STACK
+  IRX
+
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_400_MATH
+  LDI MYB_MATH_FP_BUF
+  PLO R_MATH_004_400_MATH
+  ;--
+  LDI $00
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  INC R_MATH_004_400_MATH
+  STR R_MATH_004_400_MATH
+  
+  LDI MYB_MATH_FP_BUF
+  PLO R_MATH_004_400_MATH
+  
+  LDI MYB_INT_WORK_PG
+  STXD
+  GHI R_MATH_004_400_MATH
+  STXD
+  GLO R_MATH_004_400_MATH
+  STXD
+  ;--
+  CALL P_MATH_004_310_FP_PUSH
+  
+  RETN
+
+L_MATH_004_400_INF:
+
+  ; PUSH INFINITY ONTO PARM STACK
+  ; SIGN ALREADY ON STACK
+  IRX                             ; R7 -> RESULT SIGN
+  LDX                             ; D = RESULT SIGN
+  PHI R_MATH_004_400_SIGN_H
+  IRX                             ; CLEAN UP
+  LDI $FF
+  PHI R_MATH_004_400_BIAS_EXP_H   ; EXPONENT = 0xFF
+  LDI $80
+  PHI R_MATH_004_400_MANT_23_16_H ; MANTISSA = 0x800000
+  LDI $00
+  PLO R_MATH_004_400_MANT_15_8_L
+  PHI R_MATH_004_400_MANT_7_0_H
+  PLO R_MATH_004_400_GRD_RND_L
+  
+  CALL P_MATH_004_360_FP_PACK
+  
+  RETN

@@ -1,0 +1,45 @@
+To-Do's:
+
+4. Variable names must be validated upon declaration. 
+  a. length <= 15.  DONE
+  b. not already defined.
+
+5. Variables referenced must exist.
+
+
+  
+Done:
+
+3. Need to write routine which will
+   take integer operand and convert
+   to floating point operand i.e.
+   int_promote.
+   
+2. Check my concern about fp-print
+   leaving operand on the stack??
+   Have memory of needing to 
+   clear it?
+
+TEST 023: BEGIN               OPERAND BYTES: 00000000 00 00000000 00  TOS: 07FF
+TEST 023: AFTER PUSH INT      OPERAND BYTES: 00000000 00 00000001 06  TOS: 07FA
+TEST 023: AFTER PUSH FLOAT    OPERAND BYTES: 497423F0 07 00000001 06  TOS: 07F5
+TEST 023: AFTER PROMOTE A     OPERAND BYTES: 497423F0 07 3F800000 07  TOS: 07F5
+TEST 023: AFTER ADD           OPERAND BYTES: 497423F0 07 49742400 07  TOS: 07FA
+1000000ENDING TOS: 0700
+
+
+
+TEST 023: BEGIN               OPERAND BYTES: 41200000 07 00000000 07  TOS: 07FA
+TEST 023: AFTER PUSH INT      OPERAND BYTES: 00000001 06 00000000 07  TOS: 07F5
+TEST 023: AFTER PUSH FLOAT    OPERAND BYTES: 00000001 06 00000000 07  TOS: 07F0
+TEST 023: AFTER PROMOTE A     OPERAND BYTES: 3F800000 07 00000000 07  TOS: 07F0
+TEST 023: AFTER ADD           OPERAND BYTES: 49742400 07 00000000 07  TOS: 07F5
+1000000ENDING TOS: 0700
+
+1. Create routine - examine two operands
+   If mixed mode, convert int to float
+     return float operation code
+   If float,
+     return float operation code
+   If integer,
+     return integer operation code

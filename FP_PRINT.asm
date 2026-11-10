@@ -1,0 +1,187 @@
+; --------------------------------------------------
+;
+; P_MATH_004_380_FP_PRINT
+;
+; CONVERT TOS FLOAT TO ASCII STRING
+; IN MYB_MATH_FP_DIGITS
+;
+; FORMAT: ±d.ddddddE±dd (14 BYTES INCLUDING NUL)
+;
+; PUSH ARGUMENTS
+;   TOS = IEEE 754 SINGLE PRECISION VALUE
+;
+; PULL ARGUMENTS
+;   NONE (STRING IN MYB_MATH_FP_DIGITS)
+;
+; --------------------------------------------------
+R_MATH_004_380_SIGN_H           EQU R10
+R_MATH_004_380_BIAS_EXP_H       EQU R12
+R_MATH_004_380_MANT_23_16_H     EQU R13
+R_MATH_004_380_MANT_15_8_L      EQU R13
+R_MATH_004_380_MANT_7_0_H       EQU R14
+R_MATH_004_380_GRD_RND_L        EQU R14
+R_MATH_004_380_TAB_DATA         EQU R10
+R_MATH_004_380_OUT_PTR          EQU R11
+R_MATH_004_380_MATH             EQU R11
+
+P_MATH_004_380_FP_PRINT:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SET_PAGES
+  BYTE MMU_ARG_R10 + MYB_INT_CODE_PG
+  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  BYTE $FF
+
+  ; -----------------------------------------------
+  ; STEP 1: UNPACK TOS INTO FP_A AND POP STACK
+  ; -----------------------------------------------
+  CALL P_MATH_004_370_FP_UNPACK_A
+
+  ; -----------------------------------------------
+  ; STEP 2: CHECK FOR INF/NAN
+  ; -----------------------------------------------
+  GHI R_INTR_TEMP
+  LBNZ L_MATH_004_380_INF
+
+  ; -----------------------------------------------
+  ; STEP 3: CHECK FOR ZERO
+  ; -----------------------------------------------
+  GHI R_MATH_004_380_BIAS_EXP_H
+  LBZ L_MATH_004_380_ZERO
+
+  ; -----------------------------------------------
+  ; STEP 4: SET UP OUTPUT POINTER
+  ; -----------------------------------------------
+L_MATH_004_380_NORMAL:
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_380_OUT_PTR
+  LDI MYB_MATH_FP_DIGITS
+  PLO R_MATH_004_380_OUT_PTR
+
+  ; -----------------------------------------------
+  ; STEP 5: WRITE SIGN CHARACTER
+  ; -----------------------------------------------
+  GHI R_MATH_004_380_SIGN_H
+  LBZ L_MATH_004_380_POS
+  LDI '-'
+  LBR L_MATH_004_380_SIGNOUT
+L_MATH_004_380_POS:
+  LDI ' '
+L_MATH_004_380_SIGNOUT:
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+
+  ; -----------------------------------------------
+  ; STEP 6: COMPUTE UNBIASED EXPONENT AND
+  ;         LOOK UP DECIMAL EXPONENT IN TABLE
+  ; -----------------------------------------------
+  ; INDEX = BIASED_EXP - 1 (RANGE 0..253)
+  GHI R_MATH_004_380_BIAS_EXP_H
+  SMI $01                       ; INDEX = BIASED - 1
+  PLO R15                       ; R15.0 = TABLE INDEX
+
+  ; POINT R10 AT FP_DECEXP_TAB + INDEX
+  LDI HIGH(FP_DECEXP_TAB)
+  PHI R_MATH_004_380_TAB_DATA
+  LDI LOW(FP_DECEXP_TAB)
+  PLO R_MATH_004_380_TAB_DATA
+  
+  GLO R15                       ; INDEX
+  STR R_INTR_CALL_STACK         ; SAVE TO CALL STACK FREE BYTE
+
+  ; ADD INDEX TO LOW BYTE WITH CARRY INTO HIGH
+  GLO R_MATH_004_380_TAB_DATA
+  ADD                           ; D = LOW(TABLE) + INDEX
+  PLO R_MATH_004_380_TAB_DATA
+  GHI R_MATH_004_380_TAB_DATA
+  ADCI $00
+  PHI R_MATH_004_380_TAB_DATA
+
+  LDN R_MATH_004_380_TAB_DATA   ; D = DECIMAL EXPONENT (SIGNED)
+  STR R_INTR_CALL_STACK         ; SAVE D TO CALL STACK FREE BYTE
+
+  ; STORE TO MYB_MATH_FP_DECEXP
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_380_MATH
+  LDI MYB_MATH_FP_DECEXP
+  PLO R_MATH_004_380_MATH
+  
+  LDN R_INTR_CALL_STACK
+  STR R_MATH_004_380_MATH       ; MYB_MATH_FP_DECEXP = D
+
+  RETN
+
+; -----------------------------------------------
+; INF/NAN HANDLER
+; -----------------------------------------------
+L_MATH_004_380_INF:
+
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_380_OUT_PTR
+  LDI MYB_MATH_FP_DIGITS
+  PLO R_MATH_004_380_OUT_PTR
+  
+  LDI ' '
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI 'I'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI 'N'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI 'F'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI $00
+  STR R_MATH_004_380_OUT_PTR
+  
+  RETN
+
+; -----------------------------------------------
+; ZERO HANDLER
+; -----------------------------------------------
+L_MATH_004_380_ZERO:
+  
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_380_OUT_PTR
+  LDI MYB_MATH_FP_DIGITS
+  PLO R_MATH_004_380_OUT_PTR
+  
+  LDI ' '
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI '0'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI '.'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI '0'                       ; WRITE 6 ZEROS
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI 'E'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI '+'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI '0'
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  STR R_MATH_004_380_OUT_PTR
+  INC R_MATH_004_380_OUT_PTR
+  LDI $00
+  STR R_MATH_004_380_OUT_PTR
+  
+  RETN

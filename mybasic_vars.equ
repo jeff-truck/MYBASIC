@@ -4,26 +4,65 @@
 ;
 VARS_CELL_LENGTH                EQU $20
 VARS_CELL_DELETED               EQU $FF
-
+;
+; VARIABLE CELL DESCRIPTION
+;
 VARS_CELL_KEY_LENGTH            EQU $00
 VARS_CELL_HASH_LOW              EQU $01
 VARS_CELL_HIGH_HIGH             EQU $02
 VARS_CELL_IDENT_NAME            EQU $03
 VARS_CELL_TYPE                  EQU $13
 ;--
-VARS_CELL_VAL1                  EQU $14
-VARS_CELL_BOOLEAN               EQU $14
-VARS_CELL_ADDR_P                EQU $14
+VARS_CELL_VAL1                  EQU $14 ; INT3 / FLOAT3
+VARS_CELL_BOOLEAN               EQU $14 ; BOOL0
+VARS_CELL_ADDR_P                EQU $14 ; STRING4
 ;--
-VARS_CELL_VAL2                  EQU $15
-VARS_CELL_ADDR_H                EQU $15
+VARS_CELL_VAL2                  EQU $15 ; INT2 / FLOAT2
+VARS_CELL_ADDR_H                EQU $15 ; STRING3
 ;--
-VARS_CELL_VAL3                  EQU $16
-VARS_CELL_ADDR_L                EQU $16
+VARS_CELL_VAL3                  EQU $16 ; INT1 / FLOAT1
+VARS_CELL_ADDR_L                EQU $16 ; STRING2
 ;--
-VARS_CELL_VAL4                  EQU $17
-VARS_CELL_LENGTH_H              EQU $17
+VARS_CELL_VAL4                  EQU $17 ; INT0 / FLOAT0
+VARS_CELL_LENGTH_H              EQU $17 ; STRING1
 ;--
-VARS_CELL_LENGTH_L              EQU $18
-VARS_CELL_RUN_ID                EQU $19
-
+VARS_CELL_LENGTH_L              EQU $18 ; STRING0
+;--
+VARS_CELL_RUN_ID                EQU $19 
+;--
+VARS_CELL_DEF_LINE_H            EQU $1A
+VARS_CELL_DEF_LINE_L            EQU $1B
+;--
+VARS_CELL_REF_CNT_H             EQU $1C
+VARS_CELL_REF_CNT_L             EQU $1D
+;--
+VARS_CELL_UNDEF1                EQU $1E
+VARS_CELL_UNDEF2                EQU $1F
+;
+; MISCELLANEOUS EQUATES
+; 
+VARS_OPERAND_A                  EQU $0A
+VARS_OPERAND_B                  EQU $05
+;--
+VARS_EXPR_FC_PUSH               EQU $01
+VARS_EXPR_FC_TOP                EQU $02
+VARS_EXPR_FC_POP                EQU $03
+VARS_EXPR_FC_TOPPOP             EQU $04
+VARS_EXPR_FC_UNPOP              EQU $05
+;--
+VARS_MAX_IDENT_NAME_LEN         EQU $0F
+;--
+VARS_MAIN_BASE                  EQU $0000
+VARS_STAGING_BASE               EQU $FC00
+VARS_STAGING_SIZE               EQU $0400 ; 31 CELLS
+;--
+VARS_ADD_VAR_MODE_MAIN          EQU $00
+VARS_ADD_VAR_MODE_STG           EQU $01
+;--
+VARS_MAX_MAIN_CELLS             EQU $07E0
+;--
+VARS_FIND_REFS_MODE_QUERY       EQU $00
+VARS_FIND_REFS_MODE_REPORT      EQU $01
+;--
+VARS_FIND_REFS_OT_VARDEL        EQU 'D'
+VARS_FIND_REFS_OT_VARTYP        EQU 'T'

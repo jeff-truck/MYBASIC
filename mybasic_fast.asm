@@ -1,3 +1,6 @@
+  ; Copyright (c) 2026 Jeffrey M. Truck
+  ; This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+  ; To view a copy of this license, visit http://creativecommons.org.
 
   PAGE
 
@@ -86,11 +89,18 @@ S_UTIL_IS_MULT_BYTE_TOKEN EQU LOW($)  ; 31
 S_UTIL_COMP_WORDS EQU LOW($)          ; 32
   LBR P_UTIL_003_730_COMP_WORDS
 ;--
-S_UTIL_EXPR_PUSH EQU LOW($)           ; 33
+S_VARS_EXPR_PUSH EQU LOW($)           ; 33
   LBR P_VARS_005_300_EXPR_PUSH
-S_UTIL_EXPR_TOP EQU LOW($)            ; 34
+S_VARS_EXPR_TOP EQU LOW($)            ; 34
   LBR P_VARS_005_310_EXPR_TOP  
-S_UTIL_EXPR_POP EQU LOW($)            ; 35
+S_VARS_EXPR_POP EQU LOW($)            ; 35
   LBR P_VARS_005_320_EXPR_POP
-S_UTIL_EXPR_TOPPOP EQU LOW($)         ; 36
+S_VARS_EXPR_TOPPOP EQU LOW($)         ; 36
   LBR P_VARS_005_340_EXPR_TOPPOP
+S_VARS_OPERAND_TYPE EQU LOW($)        ; 37
+  LBR P_VARS_005_350_OPERAND_TYPE
+S_VARS_EXPR_UNPOP EQU LOW($)          ; 38
+  LBR P_VARS_005_380_EXPR_UNPOP
+;--
+S_UTIL_IS_CELL_TOKEN EQU LOW($)       ; 39
+  LBR P_UTIL_003_713_CELL_TOKEN

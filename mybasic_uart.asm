@@ -1,3 +1,7 @@
+  ; Copyright (c) 2026 Jeffrey M. Truck
+  ; This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+  ; To view a copy of this license, visit http://creativecommons.org.
+
   PAGE
   
   ; --------------------------------------------------
@@ -472,7 +476,7 @@ L_UART_002_130_ERR_NO_RESP:
   LDI MYB_ERR_CUR_NO_RESP
   STR R_INTR_WS1
   ;--
-  ;LBR P_UTIL_003_930_RESET_ERROR
+  ;LBR P_UTIL_003_930_RUN_RESET_ERROR
 
   SEP R_INTR_FAST
   BYTE S_UTIL_RESTORE_R10
@@ -598,6 +602,25 @@ L_UART_002_200_LOOP1:
   XRI UART_ESC_TD
   LBZ L_UART_002_200_ESC_TD
 
+  ; EXAMINE NEXT CHARACTER
+  ; HANDLE TEXT ESCAPE NUL TERMINATED
+  ; BYTE STRING
+  LDN R_INTR_CALL_STACK
+  XRI UART_ESC_NTBSTRING
+  LBZ L_UART_002_200_ESC_NTBSTRING
+
+  ; EXAMINE NEXT CHARACTER
+  ; HANDLE TEXT ESCAPE BYTE STRING
+  LDN R_INTR_CALL_STACK
+  XRI UART_ESC_BSTRING
+  LBZ L_UART_002_200_ESC_BSTRING
+  
+  ; EXAMINE NEXT CHARACTER
+  ; HANDLE TEXT ESCAPE LENGTH STRING
+  LDN R_INTR_CALL_STACK
+  XRI UART_ESC_LSTRING
+  LBZ L_UART_002_200_ESC_LSTRING
+
   ; IT MUST BE A NORMAL ASCII CHARACTER
   ; PULL FROM STACK AND PRINT IT.
   LDN R_INTR_CALL_STACK
@@ -605,6 +628,10 @@ L_UART_002_200_LOOP1:
   
   ; GO BACK FOR MORE INLINE TEXT
   LBR L_UART_002_200_LOOP1  
+
+; --------------------------------------------------
+; ESC BYTE
+; --------------------------------------------------
 
 L_UART_002_200_ESC_BYTE:
 
@@ -615,6 +642,10 @@ L_UART_002_200_ESC_BYTE:
 
   ; GO BACK FOR MORE INLINE TEXT
   LBR L_UART_002_200_LOOP1  
+
+; --------------------------------------------------
+; ESC WORD
+; --------------------------------------------------
 
 L_UART_002_200_ESC_WORD:
 
@@ -630,6 +661,10 @@ L_UART_002_200_ESC_WORD:
 
   ; GO BACK FOR MORE INLINE TEXT
   LBR L_UART_002_200_LOOP1  
+
+; --------------------------------------------------
+; ESC NTSTRING
+; --------------------------------------------------
 
 L_UART_002_200_ESC_NTSTRING:
 
@@ -664,6 +699,10 @@ L_UART_002_200_LOOP2:
   
   LBR L_UART_002_200_LOOP2
 
+; --------------------------------------------------
+; ESC CHAR
+; --------------------------------------------------
+
 L_UART_002_200_ESC_CHAR:
 
   INC R_INTR_CALL_STACK
@@ -672,6 +711,10 @@ L_UART_002_200_ESC_CHAR:
 
   ; GO BACK FOR MORE INLINE TEXT
   LBR L_UART_002_200_LOOP1  
+
+; --------------------------------------------------
+; ESC TD
+; --------------------------------------------------
 
 L_UART_002_200_ESC_TD:
   
@@ -703,7 +746,144 @@ L_UART_002_200_LOOP3:
 
   ; GO BACK FOR MORE INLINE TEXT
   LBR L_UART_002_200_LOOP1 
- 
+
+; --------------------------------------------------
+; ESC NTBSTRING
+; --------------------------------------------------
+
+L_UART_002_200_ESC_NTBSTRING:
+
+  ; SET STRING ADDRESS PAGE
+  INC R_INTR_CALL_STACK
+  ;--
+  LDN R_INTR_CALL_STACK
+  ORI MMU_ARG_R12
+  STXD
+  ;--
+  ;--
+  CALL P_UTIL_003_920_SET_PAGE
+
+  ; SET STRING ADDRESS
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PHI R_UART_002_200_STRING
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PLO R_UART_002_200_STRING
+
+  ; PRINT STRING CHARACTERS
+  ; GO BACK TO MAIN LOOP ONCE
+  ; WE HIT TERMINATING NUL BYTE
+  
+L_UART_002_200_LOOP4:
+
+  LDA R_UART_002_200_STRING
+  LBZ L_UART_002_200_LOOP1
+
+  CALL P_UART_002_010_SEND_BYTE_AS_ASCII
+  
+  LBR L_UART_002_200_LOOP4
+
+  ; --------------------------------------------------
+  ; ESC BSTRING
+  ; --------------------------------------------------
+  
+L_UART_002_200_ESC_BSTRING:
+
+  ; SET STRING ADDRESS PAGE
+  INC R_INTR_CALL_STACK
+  ;--
+  LDN R_INTR_CALL_STACK
+  ORI MMU_ARG_R12
+  STXD
+  ;--
+  ;--
+  CALL P_UTIL_003_920_SET_PAGE
+
+  ; SET STRING ADDRESS
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PHI R_UART_002_200_STRING
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PLO R_UART_002_200_STRING
+
+  ; GET THE NUMBER OF BYTES
+  ; TO PRINT WHICH FOLLOWS
+  ; THE ESC BYTE
+  LDA R_SCRT_LINK
+  PLO R_UART_002_200_BYTE_CNT_L
+
+  ; PRINT STRING CHARACTERS
+  ; GO BACK TO MAIN LOOP ONCE
+  ; WE PRINT NUMBER OF BYTES
+  
+L_UART_002_200_LOOP5:
+
+  LDA R_UART_002_200_STRING
+
+  CALL P_UART_002_010_SEND_BYTE_AS_ASCII
+  
+  GLO R_UART_002_200_BYTE_CNT_L
+  SMI $01
+  PLO R_UART_002_200_BYTE_CNT_L
+  ;--
+  LBNZ L_UART_002_200_LOOP5
+  
+  LBR L_UART_002_200_LOOP1
+
+  ; --------------------------------------------------
+  ; ESC LSTRING
+  ; --------------------------------------------------
+
+L_UART_002_200_ESC_LSTRING:
+
+  ; SET STRING ADDRESS PAGE
+  INC R_INTR_CALL_STACK
+  ;--
+  LDN R_INTR_CALL_STACK
+  ORI MMU_ARG_R12
+  STXD
+  ;--
+  ;--
+  CALL P_UTIL_003_920_SET_PAGE
+
+  ; SET STRING ADDRESS
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PHI R_UART_002_200_STRING
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PLO R_UART_002_200_STRING
+  
+  ; SET CHARACTER COUNT
+  INC R_INTR_CALL_STACK
+  LDN R_INTR_CALL_STACK
+  PLO R_UART_002_200_BYTE_CNT_L
+
+  ; PRINT STRING CHARACTERS
+  ; GO BACK TO MAIN LOOP ONCE
+  ; WE'VE PRINTED ALL CHARACTERS
+  ; ASKED TO.
+  
+L_UART_002_200_LOOP6:
+
+  LDA R_UART_002_200_STRING
+
+  CALL P_UART_002_001_SEND_BYTE
+
+  GLO R_UART_002_200_BYTE_CNT_L
+  SMI $01
+  PLO R_UART_002_200_BYTE_CNT_L
+  ;--
+  LBNZ L_UART_002_200_LOOP6
+  
+  LBR L_UART_002_200_LOOP1
+  
+  ; --------------------------------------------------
+  ; WRAP UP
+  ; --------------------------------------------------
+  
 L_UART_002_200_WRAP_UP:
   
 L_UART_002_200_EXIT:

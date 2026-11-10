@@ -1,0 +1,6 @@
+; --------------------------------------------------
+;
+; EXPRESSION ROUTINE EQUATES
+;
+EXPR_EXIT_STACK                 EQU $01
+EXPR_EXIT_NOTHING               EQU $02

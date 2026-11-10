@@ -1,0 +1,128 @@
+; --------------------------------------------------
+;
+; P_MATH_004_395_FP_SCALE
+;
+; SCALE MYB_MATH_FP_M BY 5^|D| AND ADJUST P
+; SO THAT M/2^P IS IN [1.0, 10.0)
+;
+; ON ENTRY:
+;   MYB_MATH_FP_M      = 40-BIT MANTISSA
+;   MYB_MATH_FP_P      = BINARY POWER (SIGNED)
+;   MYB_MATH_FP_DECEXP = D (DECIMAL EXPONENT ESTIMATE)
+;
+; ON EXIT:
+;   MYB_MATH_FP_M      = SCALED MANTISSA
+;   MYB_MATH_FP_P      = ADJUSTED BINARY POWER
+;   MYB_MATH_FP_DECEXP = CORRECTED DECIMAL EXPONENT
+;
+; DESTROYS: R11, R15
+;
+; --------------------------------------------------
+R_MATH_004_395_MATH             EQU R11
+R_MATH_004_395_FLAG_H           EQU R15   ; R15.1 = DIRECTION FLAG
+                                          ;   0 = DECREMENT P (D WAS POSITIVE)
+                                          ;   1 = INCREMENT P (D WAS NEGATIVE)
+R_MATH_004_395_COUNT_L          EQU R15   ; R15.0 = LOOP COUNTER
+
+P_MATH_004_395_FP_SCALE:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SET_PAGES
+  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  BYTE $FF
+
+  SEX R_INTR_PARM_STACK
+
+  ; -----------------------------------------------
+  ; STEP 1: READ D, CHECK FOR ZERO
+  ; -----------------------------------------------
+
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_395_MATH
+  LDI MYB_MATH_FP_DECEXP
+  PLO R_MATH_004_395_MATH
+
+  LDN R_MATH_004_395_MATH       ; D = DECIMAL EXPONENT
+  LBZ L_MATH_004_395_CORRECT    ; D=0, SKIP SCALING
+
+  ; -----------------------------------------------
+  ; STEP 2: DETERMINE SIGN AND MAGNITUDE OF D
+  ; -----------------------------------------------
+
+  PHI R_MATH_004_395_FLAG_H     ; SAVE D IN R15.1
+  ANI $80                       ; TEST SIGN BIT
+  LBZ L_MATH_004_395_POS        ; BIT 7 = 0, POSITIVE
+
+  ; NEGATIVE: NEGATE TO GET MAGNITUDE
+  GHI R_MATH_004_395_FLAG_H     ; D = ORIGINAL NEGATIVE VALUE
+  SDI $00                       ; D = 0 - D = MAGNITUDE
+  PLO R_MATH_004_395_COUNT_L    ; LOOP COUNTER = MAGNITUDE
+  
+  LDI $01
+  PHI R_MATH_004_395_FLAG_H     ; FLAG = 1: INCREMENT P
+  
+  LBR L_MATH_004_395_LOOP
+
+L_MATH_004_395_POS:
+  
+  ; POSITIVE: USE AS IS
+  GHI R_MATH_004_395_FLAG_H     ; D = ORIGINAL POSITIVE VALUE
+  PLO R_MATH_004_395_COUNT_L    ; LOOP COUNTER = D
+  
+  LDI $00
+  PHI R_MATH_004_395_FLAG_H     ; FLAG = 0: DECREMENT P
+
+  ; -----------------------------------------------
+  ; STEP 3: SCALING LOOP
+  ; MULTIPLY M BY 5, ADJUST P EACH ITERATION
+  ; -----------------------------------------------
+
+L_MATH_004_395_LOOP:
+
+  CALL P_MATH_004_390_FP_MUL5
+
+  ; ADJUST P BASED ON DIRECTION FLAG
+  LDI HIGH(MYB_IW_MATH)
+  PHI R_MATH_004_395_MATH
+  LDI MYB_MATH_FP_P
+  PLO R_MATH_004_395_MATH
+  ;--
+  LDN R_MATH_004_395_MATH       ; D = CURRENT P
+
+  GHI R_MATH_004_395_FLAG_H     ; CHECK DIRECTION FLAG
+  LBZ L_MATH_004_395_DEC
+
+  ; FLAG = 1: INCREMENT P
+  LDN R_MATH_004_395_MATH
+  ADI $01
+  STR R_MATH_004_395_MATH       ; STORE UPDATED P
+  
+  LBR L_MATH_004_395_ADJDONE
+
+L_MATH_004_395_DEC:
+
+  ; FLAG = 0: DECREMENT P
+  LDN R_MATH_004_395_MATH
+  SMI $01
+  STR R_MATH_004_395_MATH       ; STORE UPDATED P
+  
+L_MATH_004_395_ADJDONE:
+
+  ; DECREMENT LOOP COUNTER AND REPEAT
+  DEC R15                       ; DECREMENT R15 AS 16-BIT
+  GLO R_MATH_004_395_COUNT_L    ; CHECK LOW BYTE
+  LBNZ L_MATH_004_395_LOOP
+
+  ; -----------------------------------------------
+  ; STEP 4: CORRECTION CHECK
+  ; THE TABLE GIVES MINIMUM D SO THE SCALED VALUE
+  ; MAY LAND IN [10.0, 100.0) INSTEAD OF [1.0, 10.0)
+  ; WE DETECT THIS BY CHECKING IF M >> P >= 10
+  ; IF SO: CALL FP_MUL5 ONCE MORE, DECREMENT P,
+  ;        INCREMENT DECEXP BY 1
+  ; -----------------------------------------------
+
+L_MATH_004_395_CORRECT:
+  ; TO BE CODED IN NEXT STEP
+
+  RETN

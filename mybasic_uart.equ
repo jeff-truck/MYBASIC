@@ -57,3 +57,5 @@ UART_ESC_BYTE_DECIMAL_ZB        EQU $19
 UART_ESC_BYTE_DECIMAL_ZI        EQU $1A
 UART_ESC_BSTRING                EQU $1C
 UART_ESC_CHAR                   EQU $1D
+UART_ESC_NTBSTRING              EQU $1E
+UART_ESC_LSTRING                EQU $1F

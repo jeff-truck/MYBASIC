@@ -77,16 +77,18 @@ MYB_IW_INPUT_BUFFER             EQU $0100
 MYB_IW_INPUT_PARSE              EQU $0200
 ;-- TOKEN BUFFER
 MYB_IW_TOKEN_BUFFER             EQU $0300
+;-- VAR ACTIONS BUFFER
+MYB_IW_VAR_ACTIONS              EQU $0400
 ;-- EXPRESSION TOKEN BUFFER
-MYB_IW_EXPR_TOKEN_BUFFER        EQU $0400
+MYB_IW_EXPR_TOKEN_BUFFER        EQU $0500
 ;-- MATH ROUTINES
-MYB_IW_MATH                     EQU $0500
+MYB_IW_MATH                     EQU $0600
 ;-- EVAL STACKS
-MYB_ES_OPERANDS                 EQU $0600   ; 200 / 512
-MYB_ES_OPERATORS                EQU $0800   ; 100 / 256
-MYB_ES_FORS                     EQU $0900   ; 100 / 256
+MYB_ES_OPERANDS                 EQU $0700   ; 200 / 512
+MYB_ES_OPERATORS                EQU $0900   ; 100 / 256
+MYB_ES_FORS                     EQU $0A00   ; 100 / 256
 ;-- PRINT BUFFER
-MYB_PB_STORAGE                  EQU $0A00
+MYB_PB_STORAGE                  EQU $0B00
 ;-- STACKS
 MYB_IW_BOCS                     EQU $E800   ; 800 / 2048
 MYB_IW_TOCS                     EQU $EFFF
@@ -125,46 +127,50 @@ MYB_CF_EOTB                               EQU $12
 MYB_CF_PARSED_INT                         EQU $14
 ;--
 MYB_CF_CELL_COUNT                         EQU $18
-MYB_CF_LAST_VAR                           EQU $1A
+MYB_CF_HEAP_TOP                           EQU $1A
 MYB_CF_VAR_HASH                           EQU $1C
 MYB_CF_LAST_STRING                        EQU $1E
-MYB_CF_NEXT_EXP_CELL                      EQU $20
+MYB_CF_NEXT_STG_CELL                      EQU $20
+MYB_CF_STG_CELL_COUNT                     EQU $22
 ;--
-MYB_CF_MODE                               EQU $22
-MYB_CF_RUN_ID                             EQU $23
-MYB_CF_FP_ERR_CD                          EQU $24
-MYB_CF_CUR_POS_ROW                        EQU $25
-MYB_CF_CUR_POS_COL                        EQU $28
+MYB_CF_MODE                               EQU $23
+MYB_CF_RUN_ID                             EQU $24
+MYB_CF_FP_ERR_CD                          EQU $25
+MYB_CF_CUR_POS_ROW                        EQU $26
+MYB_CF_CUR_POS_COL                        EQU $29
+MYB_CF_IUD_MODE                           EQU $2C
+MYB_CF_VAR_ACT_CNT                        EQU $2D
+MYB_CF_MATH_RC                            EQU $2E
 ;--
-MYB_CF_EOP                                EQU $2B
-MYB_CF_PB_PTR                             EQU $2D
-MYB_CF_ETB_PTR                            EQU $2E
-MYB_CF_EE_NO                              EQU $2F
-MYB_CF_TTP                                EQU $30
-MYB_CF_CRLF                               EQU $31
+MYB_CF_EOP                                EQU $2F
+MYB_CF_PB_PTR                             EQU $31
+MYB_CF_ETB_PTR                            EQU $32
+MYB_CF_EE_NO                              EQU $33
+MYB_CF_TTP                                EQU $34
+MYB_CF_CRLF                               EQU $35
 ;--
-MYB_CF_DYN_FUNC_CALL                      EQU $32
-MYB_CF_DYN_FUNC_CL_ADDR                   EQU $33
-MYB_CF_DYN_FUNC_BRANCH                    EQU $35
-MYB_CF_DYN_FUNC_BR_ADDR                   EQU $36
+MYB_CF_DYN_FUNC_CALL                      EQU $36
+MYB_CF_DYN_FUNC_CL_ADDR                   EQU $37
+MYB_CF_DYN_FUNC_BRANCH                    EQU $39
+MYB_CF_DYN_FUNC_BR_ADDR                   EQU $3A
 ;--
-MYB_CF_OPERANDS_BOS_PHL                   EQU $38
-MYB_CF_OPERANDS_TOS_HL                    EQU $3B
-MYB_CF_OPERANDS_ELEM_SIZE                 EQU $3D
-MYB_CF_OPERANDS_SIZE                      EQU $3E
+MYB_CF_OPERANDS_BOS_PHL                   EQU $3C
+MYB_CF_OPERANDS_TOS_HL                    EQU $3F
+MYB_CF_OPERANDS_ELEM_SIZE                 EQU $41
+MYB_CF_OPERANDS_SIZE                      EQU $42
 
-MYB_CF_OPERATORS_BOS_PHL                  EQU $3F
-MYB_CF_OPERATORS_TOS_HL                   EQU $42
-MYB_CF_OPERATORS_ELEM_SIZE                EQU $44
-MYB_CF_OPERATORS_SIZE                     EQU $45
+MYB_CF_OPERATORS_BOS_PHL                  EQU $43
+MYB_CF_OPERATORS_TOS_HL                   EQU $46
+MYB_CF_OPERATORS_ELEM_SIZE                EQU $48
+MYB_CF_OPERATORS_SIZE                     EQU $49
 ;--
-MYB_CF_FORS_BOS_PHL                       EQU $46
-MYB_CF_FORS_TOS_HL                        EQU $49
-MYB_CF_FORS_ELEM_SIZE                     EQU $4B
-MYB_CF_FORS_SIZE                          EQU $4C
+MYB_CF_FORS_BOS_PHL                       EQU $4A
+MYB_CF_FORS_TOS_HL                        EQU $4D
+MYB_CF_FORS_ELEM_SIZE                     EQU $4F
+MYB_CF_FORS_SIZE                          EQU $50
 ;--
-MYB_CF_LCV1                               EQU $4D
-MYB_CF_LCV2                               EQU $4E
+MYB_CF_LCV1                               EQU $51
+MYB_CF_LCV2                               EQU $52
 ;--
 MYB_CF_REG_STORE_PTR1                     EQU $EE
 MYB_CF_REG_STORE_PTR2                     EQU $EF
@@ -206,7 +212,7 @@ MYB_TMT_EXTRA_BYTES             EQU $01
 ;--
 MYB_ES_OPERAND_ELE_SIZE         EQU $05
 MYB_ES_OPERATOR_ELE_SIZE        EQU $01
-MYB_ES_FOR_ELE_SIZE             EQU $0F
+MYB_ES_FOR_ELE_SIZE             EQU $13
 ;--
 MYB_ES_OPERAND_SIZE             EQU $0200
 MYB_ES_OPERATOR_SIZE            EQU $0100
@@ -254,6 +260,7 @@ MYB_TK_VAR_TYPE_INTEGER         EQU $0B
 MYB_TK_VAR_TYPE_FLOAT           EQU $0C
 MYB_TK_VAR_TYPE_BOOLEAN         EQU $0D
 MYB_TK_VAR_TYPE_STRING          EQU $0E
+MYB_TK_VAR_TYPE_UNDECLARED      EQU $0F
 ;-- EXPRESSION TYPES
 MYB_TK_EXP_STEPS                EQU $20
 MYB_TK_EXP_PUSH_CELL            EQU $21
@@ -296,6 +303,7 @@ MYB_TK_DUMP                     EQU $83
 MYB_TK_NEW                      EQU $84
 MYB_TK_MEM                      EQU $85
 MYB_TK_VARS                     EQU $86
+MYB_TK_DEBUG                    EQU $87
 ;--
 MYB_TK_PRINT                    EQU $90
 MYB_TK_GOTO                     EQU $91
@@ -312,6 +320,14 @@ MYB_TK_END                      EQU $FF
 
 ; --------------------------------------------------
 ;
+; SYNTAX ERROR CODES
+; 
+MYB_SYN_ERR_MISSING_TYPE        EQU $00
+MYB_SYN_ERR_EXPECTED_VAR        EQU $01
+MYB_SYN_ERR_EXPECTED_COMMA_END  EQU $02
+
+; --------------------------------------------------
+;
 ; ERROR CODES
 ; 
 MYB_ERR_BREAK                   EQU $01
@@ -321,6 +337,22 @@ MYB_ERR_PAR_INV_SIGN_NOT_E      EQU $04
 MYB_ERR_PAR_UNEXP_CHAR          EQU $05
 MYB_ERR_PAR_MISSING_QUOTE       EQU $06
 
+MYB_ERR_EDT_DISP_PANIC5         EQU $DE
+MYB_ERR_HEAP_FULL               EQU $DF
+MYB_ERR_STG_FULL                EQU $E0
+MYB_ERR_STR_TOO_LONG            EQU $E1
+MYB_ERR_STR_UNTERMINATED        EQU $E2
+MYB_ERR_EDT_DISP_PANIC4         EQU $E3
+MYB_ERR_EDT_DISP_PANIC3         EQU $E4
+MYB_ERR_EDT_DISP_PANIC2         EQU $E5
+MYB_ERR_EDT_DISP_PANIC1         EQU $E6
+MYB_ERR_VARS_USED               EQU $E7
+MYB_ERR_UNDEC_VAR               EQU $E8
+MYB_ERR_DUP_VAR_DEF             EQU $E9
+MYB_ERR_TOO_MANY_VARS           EQU $EA
+MYB_ERR_INV_NAME_LEN            EQU $EB
+MYB_ERR_INT_ERROR_01            EQU $EC
+MYB_ERR_INVALID_FINAL           EQU $ED
 MYB_ERR_INV_NEXT_NO_FOR         EQU $EE
 MYB_ERR_INV_NEXT                EQU $EF
 MYB_ERR_INV_FOR                 EQU $F0
@@ -358,3 +390,13 @@ MYB_DYN_FUNC                    EQU MYB_IW_CF + MYB_CF_DYN_FUNC_CALL
 MYB_NO_PROG_SIZE                EQU $0004
 MYB_MODE_EDIT                   EQU $00
 MYB_MODE_RUN                    EQU $01
+MYB_MODE_IMMEDIATE              EQU $00
+;--
+MYB_IUD_INSERT                  EQU 'I'
+MYB_IUD_UPDATE                  EQU 'U'
+MYB_IUD_DELETE                  EQU 'D'
+;--
+MYB_VAR_ACTIONS_BUFFER_SIZE     EQU $0100
+MYB_VAB_FREE_CELL               EQU 'F'   ; $46
+MYB_VAB_TYPE_CHANGE             EQU 'T'   ; $54
+MYB_VAB_ACTION_SIZE             EQU $04

@@ -1,0 +1,21 @@
+;
+; STNG 007 : STRING SUPPORT - EQUATES
+;
+
+; BLOCK LAYOUT (PAGE MYB_USR_DSTR_PG)
+STNG_BLK_LEN                    EQU $00   ; 1 BYTE, 1-255
+STNG_BLK_OWNER_H                EQU $01
+STNG_BLK_OWNER_L                EQU $02
+STNG_BLK_TEXT                   EQU $03
+STNG_BLK_HDR_SIZE               EQU $03
+
+STNG_OWNER_FREE_H               EQU $FF
+STNG_OWNER_FREE_L               EQU $FF
+
+STNG_MAX_LENGTH                 EQU $FF   ; 255
+
+; RETURN CODES
+STNG_RC_OK                      EQU $00
+STNG_RC_NO_ROOM                 EQU $01   ; ALLOC
+STNG_RC_EMPTY                   EQU $02   ; ALLOC LEN 0 / FREE OR SET_OWNER OF 0000
+STNG_RC_ALREADY_FREE            EQU $03   ; FREE
