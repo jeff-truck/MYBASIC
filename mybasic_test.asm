@@ -2,736 +2,130 @@
   ; This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
   ; To view a copy of this license, visit http://creativecommons.org.
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_001
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-R_TEST_999_001_DATA1            EQU R14
-
-P_TEST_999_001:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-
-  CALL P_UTIL_003_921_SET_PAGES
-  BYTE MMU_ARG_R14 + MMU_PAGE_10
-  BYTE $FF
-  
-  LOAD R_TEST_999_001_DATA1, $0000
-  
-  LDI 'A'
-  STR R_TEST_999_001_DATA1
-  INC R_TEST_999_001_DATA1
-  LDI 'B'
-  STR R_TEST_999_001_DATA1
-  INC R_TEST_999_001_DATA1
-  
-  CALL P_TEST_999_002
-  
-  LDI '1'
-  STR R_TEST_999_001_DATA1
-  
-  CALL P_UTIL_003_901_RESTORE_R10_R14
-  
-  RETN
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_002
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-R_TEST_999_002_DATA1            EQU R14
-
-P_TEST_999_002:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-
-  CALL P_UTIL_003_921_SET_PAGES
-  BYTE MMU_ARG_R14 + MMU_PAGE_11
-  BYTE $FF
-  
-  LOAD R_TEST_999_002_DATA1, $0000
-
-  LDI 'C'
-  STR R_TEST_999_002_DATA1
-  INC R_TEST_999_002_DATA1
-  LDI 'D'
-  STR R_TEST_999_002_DATA1
-  INC R_TEST_999_002_DATA1
-  LDI '2'
-  STR R_TEST_999_002_DATA1  
-  
-  CALL P_UTIL_003_901_RESTORE_R10_R14
-  
-  RETN
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_003
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_003:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-
-  LDI $FF
-  STXD
-  LDI $FF
-  STXD
-  LDI $FF
-  STXD
-  LDI $FF
-  STXD
-  ;--
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $07
-  STXD
-  LDI $00
-  STXD
-  ;--
-  CALL P_MATH_004_004_DIV32
-  ;--
-  IRX
-  ;--
-  LDXA
-  LDXA
-  LDXA
-  LDX
-  
-  CALL P_UTIL_003_901_RESTORE_R10_R14
-  
-  RETN
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_004
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_004:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-
-  LDI $01
-  STXD
-  LDI $02
-  STXD
-  LDI $03
-  STXD
-  LDI $04
-  STXD
-  ;--
-  CALL P_INTR_160_TOKENIZE_RESERVED
-  
-  CALL P_UTIL_003_901_RESTORE_R10_R14
-  
-  RETN
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_005
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_005:
-
-  LDI MYB_INT_CODE_PG
-  STXD
-  LDI HIGH(L_TEST_999_005_VALUE)
-  STXD
-  LDI LOW(L_TEST_999_005_VALUE)
-  STXD
-  LDI $06
-  STXD
-  ;--
-  CALL P_VARS_005_050_COMP_IDENT_HASH
-  
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  TEXT '999_005: HASH = '
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL
-  
-  RETN
-
-L_TEST_999_005_VALUE:
-  TEXT 'CHARGE'
-  
-  
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_006
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-R_TEST_999_006_LCV1_L           EQU R10
-;--
-R_TEST_999_006_LB               EQU R14
-
-P_TEST_999_006:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-  
-  CALL P_UTIL_003_921_SET_PAGES
-  BYTE MMU_ARG_R14 + MYB_INT_WORK_PG
-  BYTE $FF
-
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  TEXT 'TESTING:'
-  WORD UART_CRLF
-  BYTE UART_NUL
-  
-  ; GET NUMBER OF CHARACTERS ENTERED
-  LDI MYB_CF_INP_BYTES_RECV
-  PLO R_INTR_WS1
-  ;--
-  LDN R_INTR_WS1
-  PLO R_TEST_999_006_LCV1_L
-  
-  ; SET UP ADDRESS TO INPUT PARSE
-  LOAD R_TEST_999_006_LB, MYB_IW_INPUT_PARSE
-  
-L_TEST_999_006_LOOP1:
-
-  LDN R_TEST_999_006_LB
-  STXD
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  BYTE UART_ESC_BYTE
-  TEXT '-'
-  BYTE UART_ESC_CHAR
-  TEXT ' : ' 
-  BYTE UART_NUL  
-
-  LDN R_TEST_999_006_LB
-  
-  ; CHECK IF CHAR IS NUMBER
-  SEP R_INTR_FAST
-  BYTE S_UTIL_IS_NUMBER
-  LBZ L_TEST_999_006_CHECK_ALPHA
-  
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  TEXT 'N'
-  WORD UART_CRLF
-  BYTE UART_NUL  
-  
-  LBR L_TEST_999_006_NEXT_BYTE
-
-L_TEST_999_006_CHECK_ALPHA:
-
-  LDN R_TEST_999_006_LB
-  
-  ; CHECK IF CHAR IS ALPHA
-  SEP R_INTR_FAST
-  BYTE S_UTIL_IS_ALPHA
-  LBZ L_TEST_999_006_CHECK_WHITESPACE
-  
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  TEXT 'A'
-  WORD UART_CRLF
-  BYTE UART_NUL  
-  
-  LBR L_TEST_999_006_NEXT_BYTE
-
-L_TEST_999_006_CHECK_WHITESPACE:  
-
-  LDN R_TEST_999_006_LB
-  
-  ; CHECK IF CHAR IS WHITESPACE
-  SEP R_INTR_FAST
-  BYTE S_UTIL_IS_WHITESPACE
-  LBZ L_TEST_999_006_CHECK_OTHER
-  
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  TEXT 'W'
-  WORD UART_CRLF
-  BYTE UART_NUL  
-  
-  LBR L_TEST_999_006_NEXT_BYTE
-
-L_TEST_999_006_CHECK_OTHER:
-  
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  TEXT ' '
-  WORD UART_CRLF
-  BYTE UART_NUL  
-
-L_TEST_999_006_NEXT_BYTE:
-
-  INC R_TEST_999_006_LB
-
-  GLO R_TEST_999_006_LCV1_L
-  SMI $01
-  PLO R_TEST_999_006_LCV1_L
-  LBNZ L_TEST_999_006_LOOP1
-
-L_TEST_999_006_WRAPUP:
-
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  WORD UART_CRLF
-  BYTE UART_NUL  
-
-
-L_TEST_999_006_EXIT: 
-
-  CALL P_UTIL_003_901_RESTORE_R10_R14
-  
-  RETN
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_007
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_007:
-
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  ;--
-  LDI $10
-  STXD
-  ;--
-  CALL P_UTIL_003_820_LINES_PUSH_HIGH
-  
-  RETN
-
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_008
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_008:
-
-  LDI $01
-  STXD
-  LDI $FF
-  STXD
-  LDI $FF
-  STXD
-  LDI $FD
-  STXD
-  ;--
-  LDI $01
-  STXD
-  LDI $FF
-  STXD
-  LDI $FF
-  STXD
-  LDI $FC
-  STXD
-  ;--
-  CALL P_MATH_004_007_CMP32
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $01
-  TEXT '999_008: RC = '
-  BYTE UART_ESC_BYTE
-  WORD UART_CRLF
-  BYTE UART_NUL
-  
-  
-  RETN
-
-
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_009
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-R_TEST_009_LCV1_L               EQU R10
-R_TEST_009_MA1                  EQU R11
-R_TEST_009_MA2                  EQU R12
-R_TEST_009_RESULT               EQU R13
-R_TEST_009_HIGH_VAL_L           EQU R14
-
-
-P_TEST_999_009:
-
-  CALL P_UTIL_003_921_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
-  BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
-  BYTE $FF
-
-  ; SET UP MA1 / MA2
-  LDI HIGH(MYB_IW_MATH)
-  PHI R_TEST_009_MA1
-  PHI R_TEST_009_MA1
-  
-  ; SET UP LOOP OF 24 INTERATIONS
-  LDI 24
-  PLO R_TEST_009_LCV1_L
-
-  ; SET INITIAL VALUE OF 4567
-  LDI $11
-  PHI R_TEST_009_RESULT
-  LDI $D7
-  PLO R_TEST_009_RESULT
-  
-  ; CLEAR MANTISSA BUILD
-  LDI MYB_MATH_FP_BIN_MANT
-  PLO R_TEST_009_MA1
-  ;--
-  LDI $00
-  STR R_TEST_009_MA1
-  INC R_TEST_009_MA1
-  STR R_TEST_009_MA1
-  INC R_TEST_009_MA1
-  STR R_TEST_009_MA1
-  INC R_TEST_009_MA1
-  STR R_TEST_009_MA1
-  
-L_TEST_999_009_LOOP1:
-  
-  GHI R_TEST_009_RESULT
-  STXD
-  GLO R_TEST_009_RESULT
-  STXD
-  LDI $00
-  STXD
-  LDI $02
-  STXD
-  ;--
-  CALL P_MATH_004_013_MUL16
-  ;--
-  IRX
-  ;--
-  LDXA
-  PLO R_TEST_009_RESULT
-  LDX
-  PHI R_TEST_009_RESULT
-
-  ; COMPARE RESULT WITH 10000
-  ; IF IT IS GREATER THAN 10000
-  ; THEN WE HAVE A HIGH RESULT
-  ; OTHERWISE WE DO NOT
-  GHI R_TEST_009_RESULT
-  STXD
-  GLO R_TEST_009_RESULT
-  STXD
-  LDI $27
-  STXD
-  LDI $10
-  STXD
-  ;--
-  LDI MYB_MATH_CMP_SIGNED
-  STXD
-  ;--
-  CALL P_MATH_004_014_CMP16
-  ;--
-  IRX
-  ;--
-  LDX
-  PLO R_TEST_009_HIGH_VAL_L
-  
-  ; CHANGE HIGH VALUE RESULT
-  ; IF $FF THEN SET TO 0
-  GLO R_TEST_009_HIGH_VAL_L
-  XRI $FF
-  LBNZ L_TEST_009_BYPASS_ADJUST
-  
-  LDI $00
-  PLO R_TEST_009_HIGH_VAL_L
-
-L_TEST_009_BYPASS_ADJUST:
-    
-  GLO R_TEST_009_LCV1_L
-  STXD
-  GHI R_TEST_009_RESULT
-  STXD
-  GLO R_TEST_009_RESULT
-  STXD
-  GLO R_TEST_009_HIGH_VAL_L
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $04
-  TEXT '999_009: LCV1 = '
-  BYTE UART_ESC_BYTE
-  TEXT ' RESULT = '
-  BYTE UART_ESC_WORD
-  TEXT ' HIGH VALUE = '
-  BYTE UART_ESC_BYTE
-  WORD UART_CRLF
-  BYTE UART_NUL  
-
-  ; IF HIGH VALUE IS 1, THEN
-  ; WE NEED TO SUBTRACT 10000
-  ; FROM THE RESULT
-  GLO R_TEST_009_HIGH_VAL_L
-  XRI $01
-  LBZ L_TEST_009_SUBTRACT
-  
-  LBR L_TEST_009_BYPASS_SUBTRACT
-
-L_TEST_009_SUBTRACT:
-
-  ; CALL P_UART_002_200_PRINTF
-  ; BYTE $00
-  ; TEXT '999_009: SUBTRACTING 10000'
-  ; WORD UART_CRLF
-  ; BYTE UART_NUL  
-  
-  GHI R_TEST_009_RESULT
-  STXD
-  GLO R_TEST_009_RESULT
-  STXD
-  LDI $27
-  STXD
-  LDI $10
-  STXD
-  ;--
-  CALL P_MATH_004_010_SUB16
-  ;--
-  IRX
-  ;--
-  LDXA
-  PLO R_TEST_009_RESULT
-  LDX
-  PHI R_TEST_009_RESULT
-
-L_TEST_009_BYPASS_SUBTRACT:
-
-  ; CAPTURE THE LAST BIT VALUE
-  ; FROM HIGH VALUE
-
-  ; STEP 1 - LEFT SHIFT MANTISSA
-  LDI MYB_MATH_FP_BIN_MANT+3
-  PLO R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  SHL
-  STR R_TEST_009_MA1
-  ;--
-  DEC R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  SHLC
-  STR R_TEST_009_MA1
-  ;--
-  DEC R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  SHLC
-  STR R_TEST_009_MA1
-  ;--
-  DEC R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  SHLC
-  STR R_TEST_009_MA1
-
-  ; STEP 2 - ADD HIGH VALUE TO MANTISSA
-  LDI MYB_MATH_FP_BIN_MANT+3
-  PLO R_TEST_009_MA1
-  ;--
-  GLO R_TEST_009_HIGH_VAL_L
-  STR R_INTR_PARM_STACK
-  ;--
-  LDN R_TEST_009_MA1
-  ADD
-  STR R_TEST_009_MA1
-  ;--
-  DEC R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  ADCI $00
-  STR R_TEST_009_MA1
-  ;--
-  DEC R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  ADCI $00
-  STR R_TEST_009_MA1
-  ;--
-  DEC R_TEST_009_MA1
-  ;--
-  LDN R_TEST_009_MA1
-  ADCI $00
-  STR R_TEST_009_MA1
-  
-  ; DECREMENT LCV AND CONTINUE
-  GLO R_TEST_009_LCV1_L
-  SMI $01
-  PLO R_TEST_009_LCV1_L
-  LBNZ L_TEST_999_009_LOOP1
-
-  ; PRINT THE RESULTING MANTISSA
-  LDI MYB_MATH_FP_BIN_MANT
-  PLO R_TEST_009_MA1
-  ;--
-  LDA R_TEST_009_MA1
-  STXD
-  LDA R_TEST_009_MA1
-  STXD
-  LDA R_TEST_009_MA1
-  STXD
-  LDN R_TEST_009_MA1
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $04
-  TEXT '999_009: MANTISSA = '
-  BYTE UART_ESC_WORD
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL  
-    
-  RETN
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_010
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-R_TEST_999_010_ACCUM          EQU R10
-
-P_TEST_999_010:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-  
-  ; CONVERT TO DECIMAL - PLACE IN TD1
-  LDI $FF
-  STXD
-  STXD
-  STXD
-  STXD
-  ;--
-  CALL P_MATH_004_030_CH2D_32
-  ;--
-  CALL P_MATH_004_035_POP_TD
-  BYTE $01
-
-  ; CONVERT TO DECIMAL - PLACE IN TD2
-  LDI $00
-  STXD
-  STXD
-  LDI $FF
-  STXD
-  STXD
-  ;--
-  CALL P_MATH_004_030_CH2D_32
-  ;--
-  CALL P_MATH_004_035_POP_TD
-  BYTE $02
-  
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  TEXT 'TEST 010 TD1: '
-  BYTE UART_ESC_TD,MYB_MATH_TD1
-  WORD UART_CRLF
-  TEXT 'TEST 010 TD2: '
-  BYTE UART_ESC_TD,MYB_MATH_TD2
-  WORD UART_CRLF
-  BYTE UART_NUL
- 
-  ; LDI $00
-  ; PHI R_TEST_999_010_ACCUM
-  ; PLO R_TEST_999_010_ACCUM
-
-; L_TEST_999_010_LOOP1:
-
-  ; LDI $00
-  ; STXD
-  ; STXD
-  ; GHI R_TEST_999_010_ACCUM
-  ; STXD
-  ; GLO R_TEST_999_010_ACCUM
-  ; STXD
-  ; ;--
-  ; CALL P_MATH_004_030_CH2D_32
-  ; ;--
-  ; CALL P_MATH_004_035_POP_TD
-  ; BYTE $03
-  ; ;--
-  ; CALL P_UART_002_200_PRINTF
-  ; BYTE $00
-  ; TEXT 'TEST 010 TD3: '
-  ; BYTE UART_ESC_TD,MYB_MATH_TD3
-  ; WORD UART_CRLF
-  ; BYTE UART_NUL
-  
-  ; INC R_TEST_999_010_ACCUM
-  
-  ; GHI R_TEST_999_010_ACCUM
-  ; XRI $03
-  ; LBNZ L_TEST_999_010_LOOP1
-    
-  
-L_TEST_999_010_EXIT:
-  
-  CALL P_UTIL_003_901_RESTORE_R10_R14
-  
-  RETN
-  
-  
   ; ; --------------------------------------------------
   ; ; 
-  ; ; P_TEST_999_011
+  ; ; P_TEST_999_001
   ; ; 
   ; ; 
   ; ;
   ; ; --------------------------------------------------
 
-; R_TEST_999_011_ACCUM          EQU R10
+; R_TEST_999_001_DATA1            EQU R14
 
-; P_TEST_999_011:
+; P_TEST_999_001:
 
   ; CALL P_UTIL_003_900_SAVE_R10_R14
 
-  ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
-  ; ;--
-  ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERAND EMPTY='
-  ; BYTE UART_ESC_BYTE
-  ; WORD UART_CRLF
-  ; BYTE UART_NUL
+  ; CALL P_UTIL_003_921_SET_PAGES
+  ; BYTE MMU_ARG_R14 + MMU_PAGE_10
+  ; BYTE $FF
   
-  ; LDI MYB_TK_LIT_INTEGER
+  ; LOAD R_TEST_999_001_DATA1, $0000
+  
+  ; LDI 'A'
+  ; STR R_TEST_999_001_DATA1
+  ; INC R_TEST_999_001_DATA1
+  ; LDI 'B'
+  ; STR R_TEST_999_001_DATA1
+  ; INC R_TEST_999_001_DATA1
+  
+  ; CALL P_TEST_999_002
+  
+  ; LDI '1'
+  ; STR R_TEST_999_001_DATA1
+  
+  ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; RETN
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_002
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; R_TEST_999_002_DATA1            EQU R14
+
+; P_TEST_999_002:
+
+  ; CALL P_UTIL_003_900_SAVE_R10_R14
+
+  ; CALL P_UTIL_003_921_SET_PAGES
+  ; BYTE MMU_ARG_R14 + MMU_PAGE_11
+  ; BYTE $FF
+  
+  ; LOAD R_TEST_999_002_DATA1, $0000
+
+  ; LDI 'C'
+  ; STR R_TEST_999_002_DATA1
+  ; INC R_TEST_999_002_DATA1
+  ; LDI 'D'
+  ; STR R_TEST_999_002_DATA1
+  ; INC R_TEST_999_002_DATA1
+  ; LDI '2'
+  ; STR R_TEST_999_002_DATA1  
+  
+  ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; RETN
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_003
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_003:
+
+  ; CALL P_UTIL_003_900_SAVE_R10_R14
+
+  ; LDI $FF
   ; STXD
+  ; LDI $FF
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; ;--
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $07
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_004_DIV32
+  ; ;--
+  ; IRX
+  ; ;--
+  ; LDXA
+  ; LDXA
+  ; LDXA
+  ; LDX
+  
+  ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; RETN
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_004
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_004:
+
+  ; CALL P_UTIL_003_900_SAVE_R10_R14
+
   ; LDI $01
   ; STXD
   ; LDI $02
@@ -741,680 +135,1117 @@ L_TEST_999_010_EXIT:
   ; LDI $04
   ; STXD
   ; ;--
-  ; CALL P_VARS_005_250_STK_OPERAND_PUSH
+  ; CALL P_INTR_160_TOKENIZE_RESERVED
   
-  ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
-  ; ;--
-  ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERAND EMPTY='
-  ; BYTE UART_ESC_BYTE
-  ; WORD UART_CRLF
-  ; BYTE UART_NUL
+  ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; RETN
 
-  
-  ; CALL P_VARS_005_230_STK_OPERATOR_EMPTY
-  ; ;--
-  ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERATOR EMPTY='
-  ; BYTE UART_ESC_BYTE
-  ; WORD UART_CRLF
-  ; BYTE UART_NUL
-  
-  ; LDI MYB_TK_SYM_PLUS
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_005
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_005:
+
+  ; LDI MYB_INT_CODE_PG
+  ; STXD
+  ; LDI HIGH(L_TEST_999_005_VALUE)
+  ; STXD
+  ; LDI LOW(L_TEST_999_005_VALUE)
+  ; STXD
+  ; LDI $06
   ; STXD
   ; ;--
-  ; CALL P_VARS_005_200_STK_OPERATOR_PUSH
-
-  ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
-  ; ;--
+  ; CALL P_VARS_005_050_COMP_IDENT_HASH
+  
   ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERATOR EMPTY='
-  ; BYTE UART_ESC_BYTE
+  ; BYTE $02
+  ; TEXT '999_005: HASH = '
+  ; BYTE UART_ESC_WORD
   ; WORD UART_CRLF
   ; BYTE UART_NUL
+  
+  ; RETN
 
+; L_TEST_999_005_VALUE:
+  ; TEXT 'CHARGE'
+  
+  
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_006
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-  ; CALL P_VARS_005_210_STK_OPERATOR_TOP
-  ; ;--
+; R_TEST_999_006_LCV1_L           EQU R10
+; ;--
+; R_TEST_999_006_LB               EQU R14
+
+; P_TEST_999_006:
+
+  ; CALL P_UTIL_003_900_SAVE_R10_R14
+  
+  ; CALL P_UTIL_003_921_SET_PAGES
+  ; BYTE MMU_ARG_R14 + MYB_INT_WORK_PG
+  ; BYTE $FF
+
   ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERATOR STACK = '
-  ; BYTE UART_ESC_BYTE
+  ; BYTE $00
+  ; TEXT 'TESTING:'
   ; WORD UART_CRLF
   ; BYTE UART_NUL
+  
+  ; ; GET NUMBER OF CHARACTERS ENTERED
+  ; LDI MYB_CF_INP_BYTES_RECV
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDN R_INTR_WS1
+  ; PLO R_TEST_999_006_LCV1_L
+  
+  ; ; SET UP ADDRESS TO INPUT PARSE
+  ; LOAD R_TEST_999_006_LB, MYB_IW_INPUT_PARSE
+  
+; L_TEST_999_006_LOOP1:
 
-  ; CALL P_VARS_005_220_STK_OPERATOR_POP
-
-  ; CALL P_VARS_005_230_STK_OPERATOR_EMPTY
+  ; LDN R_TEST_999_006_LB
+  ; STXD
+  ; STXD
   ; ;--
   ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERATOR EMPTY='
-  ; BYTE UART_ESC_BYTE
-  ; WORD UART_CRLF
-  ; BYTE UART_NUL
-
-
-  ; CALL P_VARS_005_260_STK_OPERAND_TOP
-  ; ;--
-  ; CALL P_UART_002_200_PRINTF
-  ; BYTE $05
-  ; TEXT 'TEST 011 OPERAND STACK = '
-  ; BYTE UART_ESC_BYTE
-  ; BYTE UART_ESC_BYTE
-  ; BYTE UART_ESC_BYTE
+  ; BYTE $02
   ; BYTE UART_ESC_BYTE
   ; TEXT '-'
+  ; BYTE UART_ESC_CHAR
+  ; TEXT ' : ' 
+  ; BYTE UART_NUL  
+
+  ; LDN R_TEST_999_006_LB
+  
+  ; ; CHECK IF CHAR IS NUMBER
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_IS_NUMBER
+  ; LBZ L_TEST_999_006_CHECK_ALPHA
+  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; TEXT 'N'
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
+  
+  ; LBR L_TEST_999_006_NEXT_BYTE
+
+; L_TEST_999_006_CHECK_ALPHA:
+
+  ; LDN R_TEST_999_006_LB
+  
+  ; ; CHECK IF CHAR IS ALPHA
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_IS_ALPHA
+  ; LBZ L_TEST_999_006_CHECK_WHITESPACE
+  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; TEXT 'A'
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
+  
+  ; LBR L_TEST_999_006_NEXT_BYTE
+
+; L_TEST_999_006_CHECK_WHITESPACE:  
+
+  ; LDN R_TEST_999_006_LB
+  
+  ; ; CHECK IF CHAR IS WHITESPACE
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_IS_WHITESPACE
+  ; LBZ L_TEST_999_006_CHECK_OTHER
+  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; TEXT 'W'
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
+  
+  ; LBR L_TEST_999_006_NEXT_BYTE
+
+; L_TEST_999_006_CHECK_OTHER:
+  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; TEXT ' '
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
+
+; L_TEST_999_006_NEXT_BYTE:
+
+  ; INC R_TEST_999_006_LB
+
+  ; GLO R_TEST_999_006_LCV1_L
+  ; SMI $01
+  ; PLO R_TEST_999_006_LCV1_L
+  ; LBNZ L_TEST_999_006_LOOP1
+
+; L_TEST_999_006_WRAPUP:
+
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
+
+
+; L_TEST_999_006_EXIT: 
+
+  ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; RETN
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_007
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_007:
+
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; ;--
+  ; LDI $10
+  ; STXD
+  ; ;--
+  ; CALL P_UTIL_003_820_LINES_PUSH_HIGH
+  
+  ; RETN
+
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_008
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_008:
+
+  ; LDI $01
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; LDI $FD
+  ; STXD
+  ; ;--
+  ; LDI $01
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; LDI $FC
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_007_CMP32
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $01
+  ; TEXT '999_008: RC = '
   ; BYTE UART_ESC_BYTE
   ; WORD UART_CRLF
   ; BYTE UART_NUL
   
-  ; CALL P_VARS_005_270_STK_OPERAND_POP
+  
+  ; RETN
 
-  ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
+
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_009
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; R_TEST_009_LCV1_L               EQU R10
+; R_TEST_009_MA1                  EQU R11
+; R_TEST_009_MA2                  EQU R12
+; R_TEST_009_RESULT               EQU R13
+; R_TEST_009_HIGH_VAL_L           EQU R14
+
+
+; P_TEST_999_009:
+
+  ; CALL P_UTIL_003_921_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  ; BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
+  ; BYTE $FF
+
+  ; ; SET UP MA1 / MA2
+  ; LDI HIGH(MYB_IW_MATH)
+  ; PHI R_TEST_009_MA1
+  ; PHI R_TEST_009_MA1
+  
+  ; ; SET UP LOOP OF 24 INTERATIONS
+  ; LDI 24
+  ; PLO R_TEST_009_LCV1_L
+
+  ; ; SET INITIAL VALUE OF 4567
+  ; LDI $11
+  ; PHI R_TEST_009_RESULT
+  ; LDI $D7
+  ; PLO R_TEST_009_RESULT
+  
+  ; ; CLEAR MANTISSA BUILD
+  ; LDI MYB_MATH_FP_BIN_MANT
+  ; PLO R_TEST_009_MA1
+  ; ;--
+  ; LDI $00
+  ; STR R_TEST_009_MA1
+  ; INC R_TEST_009_MA1
+  ; STR R_TEST_009_MA1
+  ; INC R_TEST_009_MA1
+  ; STR R_TEST_009_MA1
+  ; INC R_TEST_009_MA1
+  ; STR R_TEST_009_MA1
+  
+; L_TEST_999_009_LOOP1:
+  
+  ; GHI R_TEST_009_RESULT
+  ; STXD
+  ; GLO R_TEST_009_RESULT
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $02
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_013_MUL16
+  ; ;--
+  ; IRX
+  ; ;--
+  ; LDXA
+  ; PLO R_TEST_009_RESULT
+  ; LDX
+  ; PHI R_TEST_009_RESULT
+
+  ; ; COMPARE RESULT WITH 10000
+  ; ; IF IT IS GREATER THAN 10000
+  ; ; THEN WE HAVE A HIGH RESULT
+  ; ; OTHERWISE WE DO NOT
+  ; GHI R_TEST_009_RESULT
+  ; STXD
+  ; GLO R_TEST_009_RESULT
+  ; STXD
+  ; LDI $27
+  ; STXD
+  ; LDI $10
+  ; STXD
+  ; ;--
+  ; LDI MYB_MATH_CMP_SIGNED
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_014_CMP16
+  ; ;--
+  ; IRX
+  ; ;--
+  ; LDX
+  ; PLO R_TEST_009_HIGH_VAL_L
+  
+  ; ; CHANGE HIGH VALUE RESULT
+  ; ; IF $FF THEN SET TO 0
+  ; GLO R_TEST_009_HIGH_VAL_L
+  ; XRI $FF
+  ; LBNZ L_TEST_009_BYPASS_ADJUST
+  
+  ; LDI $00
+  ; PLO R_TEST_009_HIGH_VAL_L
+
+; L_TEST_009_BYPASS_ADJUST:
+    
+  ; GLO R_TEST_009_LCV1_L
+  ; STXD
+  ; GHI R_TEST_009_RESULT
+  ; STXD
+  ; GLO R_TEST_009_RESULT
+  ; STXD
+  ; GLO R_TEST_009_HIGH_VAL_L
+  ; STXD
   ; ;--
   ; CALL P_UART_002_200_PRINTF
-  ; BYTE $01
-  ; TEXT 'TEST 011 OPERAND EMPTY='
+  ; BYTE $04
+  ; TEXT '999_009: LCV1 = '
+  ; BYTE UART_ESC_BYTE
+  ; TEXT ' RESULT = '
+  ; BYTE UART_ESC_WORD
+  ; TEXT ' HIGH VALUE = '
   ; BYTE UART_ESC_BYTE
   ; WORD UART_CRLF
-  ; BYTE UART_NUL
+  ; BYTE UART_NUL  
+
+  ; ; IF HIGH VALUE IS 1, THEN
+  ; ; WE NEED TO SUBTRACT 10000
+  ; ; FROM THE RESULT
+  ; GLO R_TEST_009_HIGH_VAL_L
+  ; XRI $01
+  ; LBZ L_TEST_009_SUBTRACT
+  
+  ; LBR L_TEST_009_BYPASS_SUBTRACT
+
+; L_TEST_009_SUBTRACT:
+
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $00
+  ; ; TEXT '999_009: SUBTRACTING 10000'
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL  
+  
+  ; GHI R_TEST_009_RESULT
+  ; STXD
+  ; GLO R_TEST_009_RESULT
+  ; STXD
+  ; LDI $27
+  ; STXD
+  ; LDI $10
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_010_SUB16
+  ; ;--
+  ; IRX
+  ; ;--
+  ; LDXA
+  ; PLO R_TEST_009_RESULT
+  ; LDX
+  ; PHI R_TEST_009_RESULT
+
+; L_TEST_009_BYPASS_SUBTRACT:
+
+  ; ; CAPTURE THE LAST BIT VALUE
+  ; ; FROM HIGH VALUE
+
+  ; ; STEP 1 - LEFT SHIFT MANTISSA
+  ; LDI MYB_MATH_FP_BIN_MANT+3
+  ; PLO R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; SHL
+  ; STR R_TEST_009_MA1
+  ; ;--
+  ; DEC R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; SHLC
+  ; STR R_TEST_009_MA1
+  ; ;--
+  ; DEC R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; SHLC
+  ; STR R_TEST_009_MA1
+  ; ;--
+  ; DEC R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; SHLC
+  ; STR R_TEST_009_MA1
+
+  ; ; STEP 2 - ADD HIGH VALUE TO MANTISSA
+  ; LDI MYB_MATH_FP_BIN_MANT+3
+  ; PLO R_TEST_009_MA1
+  ; ;--
+  ; GLO R_TEST_009_HIGH_VAL_L
+  ; STR R_INTR_PARM_STACK
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; ADD
+  ; STR R_TEST_009_MA1
+  ; ;--
+  ; DEC R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; ADCI $00
+  ; STR R_TEST_009_MA1
+  ; ;--
+  ; DEC R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; ADCI $00
+  ; STR R_TEST_009_MA1
+  ; ;--
+  ; DEC R_TEST_009_MA1
+  ; ;--
+  ; LDN R_TEST_009_MA1
+  ; ADCI $00
+  ; STR R_TEST_009_MA1
+  
+  ; ; DECREMENT LCV AND CONTINUE
+  ; GLO R_TEST_009_LCV1_L
+  ; SMI $01
+  ; PLO R_TEST_009_LCV1_L
+  ; LBNZ L_TEST_999_009_LOOP1
+
+  ; ; PRINT THE RESULTING MANTISSA
+  ; LDI MYB_MATH_FP_BIN_MANT
+  ; PLO R_TEST_009_MA1
+  ; ;--
+  ; LDA R_TEST_009_MA1
+  ; STXD
+  ; LDA R_TEST_009_MA1
+  ; STXD
+  ; LDA R_TEST_009_MA1
+  ; STXD
+  ; LDN R_TEST_009_MA1
+  ; STXD
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $04
+  ; TEXT '999_009: MANTISSA = '
+  ; BYTE UART_ESC_WORD
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
     
-; L_TEST_999_011_EXIT:
+  ; RETN
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_010
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; R_TEST_999_010_ACCUM          EQU R10
+
+; P_TEST_999_010:
+
+  ; CALL P_UTIL_003_900_SAVE_R10_R14
+  
+  ; ; CONVERT TO DECIMAL - PLACE IN TD1
+  ; LDI $FF
+  ; STXD
+  ; STXD
+  ; STXD
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_030_CH2D_32
+  ; ;--
+  ; CALL P_MATH_004_035_POP_TD
+  ; BYTE $01
+
+  ; ; CONVERT TO DECIMAL - PLACE IN TD2
+  ; LDI $00
+  ; STXD
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; STXD
+  ; ;--
+  ; CALL P_MATH_004_030_CH2D_32
+  ; ;--
+  ; CALL P_MATH_004_035_POP_TD
+  ; BYTE $02
+  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; TEXT 'TEST 010 TD1: '
+  ; BYTE UART_ESC_TD,MYB_MATH_TD1
+  ; WORD UART_CRLF
+  ; TEXT 'TEST 010 TD2: '
+  ; BYTE UART_ESC_TD,MYB_MATH_TD2
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
+ 
+  ; ; LDI $00
+  ; ; PHI R_TEST_999_010_ACCUM
+  ; ; PLO R_TEST_999_010_ACCUM
+
+; ; L_TEST_999_010_LOOP1:
+
+  ; ; LDI $00
+  ; ; STXD
+  ; ; STXD
+  ; ; GHI R_TEST_999_010_ACCUM
+  ; ; STXD
+  ; ; GLO R_TEST_999_010_ACCUM
+  ; ; STXD
+  ; ; ;--
+  ; ; CALL P_MATH_004_030_CH2D_32
+  ; ; ;--
+  ; ; CALL P_MATH_004_035_POP_TD
+  ; ; BYTE $03
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $00
+  ; ; TEXT 'TEST 010 TD3: '
+  ; ; BYTE UART_ESC_TD,MYB_MATH_TD3
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
+  
+  ; ; INC R_TEST_999_010_ACCUM
+  
+  ; ; GHI R_TEST_999_010_ACCUM
+  ; ; XRI $03
+  ; ; LBNZ L_TEST_999_010_LOOP1
+    
+  
+; L_TEST_999_010_EXIT:
   
   ; CALL P_UTIL_003_901_RESTORE_R10_R14
   
   ; RETN
   
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_012
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_012:
-
-  CALL P_UTIL_003_900_SAVE_R10_R14
-
-  LDI MYB_TK_SYM_MULT
-  STXD
-  CALL P_EXPR_006_005_GET_PRIORITY
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $01
-  TEXT 'TEST 012 PRIORITY='
-  BYTE UART_ESC_BYTE
-  WORD UART_CRLF
-  BYTE UART_NUL
-
-L_TEST_999_012_EXIT:
   
-  CALL P_UTIL_003_901_RESTORE_R10_R14
+  ; ; ; --------------------------------------------------
+  ; ; ; 
+  ; ; ; P_TEST_999_011
+  ; ; ; 
+  ; ; ; 
+  ; ; ;
+  ; ; ; --------------------------------------------------
+
+; ; R_TEST_999_011_ACCUM          EQU R10
+
+; ; P_TEST_999_011:
+
+  ; ; CALL P_UTIL_003_900_SAVE_R10_R14
+
+  ; ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERAND EMPTY='
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
   
-  RETN
+  ; ; LDI MYB_TK_LIT_INTEGER
+  ; ; STXD
+  ; ; LDI $01
+  ; ; STXD
+  ; ; LDI $02
+  ; ; STXD
+  ; ; LDI $03
+  ; ; STXD
+  ; ; LDI $04
+  ; ; STXD
+  ; ; ;--
+  ; ; CALL P_VARS_005_250_STK_OPERAND_PUSH
+  
+  ; ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERAND EMPTY='
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
+
+  
+  ; ; CALL P_VARS_005_230_STK_OPERATOR_EMPTY
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERATOR EMPTY='
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
+  
+  ; ; LDI MYB_TK_SYM_PLUS
+  ; ; STXD
+  ; ; ;--
+  ; ; CALL P_VARS_005_200_STK_OPERATOR_PUSH
+
+  ; ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERATOR EMPTY='
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_013
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; CALL P_VARS_005_210_STK_OPERATOR_TOP
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERATOR STACK = '
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
 
-P_TEST_999_013:
+  ; ; CALL P_VARS_005_220_STK_OPERATOR_POP
 
-  ; CONVERT 582478 (0008E34E) TO BCD
-  LDI $00
-  STXD
-  LDI $08
-  STXD
-  LDI $E3
-  STXD
-  LDI $4E
-  STXD
-  CALL P_MATH_004_080_INT_TO_BCD
+  ; ; CALL P_VARS_005_230_STK_OPERATOR_EMPTY
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERATOR EMPTY='
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
 
-L_TEST_999_013_EXIT:
+
+  ; ; CALL P_VARS_005_260_STK_OPERAND_TOP
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $05
+  ; ; TEXT 'TEST 011 OPERAND STACK = '
+  ; ; BYTE UART_ESC_BYTE
+  ; ; BYTE UART_ESC_BYTE
+  ; ; BYTE UART_ESC_BYTE
+  ; ; BYTE UART_ESC_BYTE
+  ; ; TEXT '-'
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
+  
+  ; ; CALL P_VARS_005_270_STK_OPERAND_POP
+
+  ; ; CALL P_VARS_005_280_STK_OPERAND_EMPTY
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $01
+  ; ; TEXT 'TEST 011 OPERAND EMPTY='
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL
+    
+; ; L_TEST_999_011_EXIT:
+  
+  ; ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; ; RETN
+  
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_012
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_012:
+
+  ; CALL P_UTIL_003_900_SAVE_R10_R14
+
+  ; LDI MYB_TK_SYM_MULT
+  ; STXD
+  ; CALL P_EXPR_006_005_GET_PRIORITY
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $01
+  ; TEXT 'TEST 012 PRIORITY='
+  ; BYTE UART_ESC_BYTE
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
+
+; L_TEST_999_012_EXIT:
+  
+  ; CALL P_UTIL_003_901_RESTORE_R10_R14
+  
+  ; RETN
+
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_013
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_013:
+
+  ; ; CONVERT 582478 (0008E34E) TO BCD
+  ; LDI $00
+  ; STXD
+  ; LDI $08
+  ; STXD
+  ; LDI $E3
+  ; STXD
+  ; LDI $4E
+  ; STXD
+  ; CALL P_MATH_004_080_INT_TO_BCD
+
+; L_TEST_999_013_EXIT:
  
-  RETN
+  ; RETN
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_014
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_014
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_014:
+; P_TEST_999_014:
 
-  LDI $34
-  STXD
-  LDI $78
-  STXD
-  ;--
-  LDI $78
-  STXD
-  LDI $34
-  STXD
+  ; LDI $34
+  ; STXD
+  ; LDI $78
+  ; STXD
+  ; ;--
+  ; LDI $78
+  ; STXD
+  ; LDI $34
+  ; STXD
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_COMP_WORDS
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_COMP_WORDS
   
-  STXD
-  CALL P_UART_002_200_PRINTF
-  BYTE $01
-  TEXT 'TEST 014 RESULT: '
-  BYTE UART_ESC_BYTE
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; STXD
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $01
+  ; TEXT 'TEST 014 RESULT: '
+  ; BYTE UART_ESC_BYTE
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
 
-L_TEST_999_014_EXIT:
+; L_TEST_999_014_EXIT:
  
-  RETN
+  ; RETN
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_015
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_015
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_015:
+; P_TEST_999_015:
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
   
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG  ; STACK PTR
-  BYTE $FF 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_WORK_PG  ; STACK PTR
+  ; BYTE $FF 
   
-  ; PUSH LEFT
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $27
-  STXD
-  LDI $10
-  STXD
-  LDI MYB_TK_LIT_INTEGER
-  STXD
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH LEFT
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $27
+  ; STXD
+  ; LDI $10
+  ; STXD
+  ; LDI MYB_TK_LIT_INTEGER
+  ; STXD
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  ; PUSH RIGHT
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $01
-  STXD
-  LDI $F4
-  STXD
-  LDI MYB_TK_LIT_INTEGER
-  STXD
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH RIGHT
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $01
+  ; STXD
+  ; LDI $F4
+  ; STXD
+  ; LDI MYB_TK_LIT_INTEGER
+  ; STXD
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  CALL P_MATH_004_130_IDIV32
+  ; CALL P_MATH_004_130_IDIV32
   
-  LDI MYB_CF_OPERANDS_TOS_HL
-  PLO R_INTR_WS1
-  ;--
-  LDA R_INTR_WS1
-  STXD
-  LDN R_INTR_WS1
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  TEXT 'TEST 015 OPERAND TOS: '
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; LDI MYB_CF_OPERANDS_TOS_HL
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDA R_INTR_WS1
+  ; STXD
+  ; LDN R_INTR_WS1
+  ; STXD
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $02
+  ; TEXT 'TEST 015 OPERAND TOS: '
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
   
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11  
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11  
 
-L_TEST_999_015_EXIT:
+; L_TEST_999_015_EXIT:
  
-  RETN
+  ; RETN
 
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_016
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_016
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_016:
+; P_TEST_999_016:
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_TEST_PG
-  BYTE $FF 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_TEST_PG
+  ; BYTE $FF 
   
-  LOAD R11, $0000
+  ; LOAD R11, $0000
 
-  ; ZAP TEST STORAGE
-  LDI MYB_INT_TEST_PG
-  STXD
-  LDI $00
-  STXD
-  STXD
-  STXD
-  LDI $FF
-  STXD
-  STXD
-  CALL P_UTIL_003_800_ZAP_MEMORY
+  ; ; ZAP TEST STORAGE
+  ; LDI MYB_INT_TEST_PG
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; STXD
+  ; STXD
+  ; LDI $FF
+  ; STXD
+  ; STXD
+  ; CALL P_UTIL_003_800_ZAP_MEMORY
   
-  ; SELECT UART BOARD
-  SEX R_INTR_PC
-  ;--
-  OUT SYS_IO_SELECT
-  BYTE UART_UARTBOARD  
-  SEX R_INTR_PARM_STACK
+  ; ; SELECT UART BOARD
+  ; SEX R_INTR_PC
+  ; ;--
+  ; OUT SYS_IO_SELECT
+  ; BYTE UART_UARTBOARD  
+  ; SEX R_INTR_PARM_STACK
 
-  ; SEND TERMINAL CURSOR QUERY
+  ; ; SEND TERMINAL CURSOR QUERY
   
-L_TEST_999_016_RTS1:
-  BN3 L_TEST_999_016_RTS1  
+; L_TEST_999_016_RTS1:
+  ; BN3 L_TEST_999_016_RTS1  
 
-  LDI $1B
-  STR R_INTR_PARM_STACK
-  OUT UART_IO_WRITE_BYTE
-  DEC R_INTR_PARM_STACK  
+  ; LDI $1B
+  ; STR R_INTR_PARM_STACK
+  ; OUT UART_IO_WRITE_BYTE
+  ; DEC R_INTR_PARM_STACK  
 
-L_TEST_999_016_RTS2:
-  BN3 L_TEST_999_016_RTS2
+; L_TEST_999_016_RTS2:
+  ; BN3 L_TEST_999_016_RTS2
 
-  LDI $5B
-  STR R_INTR_PARM_STACK
-  OUT UART_IO_WRITE_BYTE
-  DEC R_INTR_PARM_STACK  
+  ; LDI $5B
+  ; STR R_INTR_PARM_STACK
+  ; OUT UART_IO_WRITE_BYTE
+  ; DEC R_INTR_PARM_STACK  
 
-L_TEST_999_016_RTS3:
-  BN3 L_TEST_999_016_RTS3
+; L_TEST_999_016_RTS3:
+  ; BN3 L_TEST_999_016_RTS3
 
-  LDI '6'
-  STR R_INTR_PARM_STACK
-  OUT UART_IO_WRITE_BYTE
-  DEC R_INTR_PARM_STACK  
+  ; LDI '6'
+  ; STR R_INTR_PARM_STACK
+  ; OUT UART_IO_WRITE_BYTE
+  ; DEC R_INTR_PARM_STACK  
 
-L_TEST_999_016_RTS4:
-  BN3 L_TEST_999_016_RTS4
+; L_TEST_999_016_RTS4:
+  ; BN3 L_TEST_999_016_RTS4
 
-  LDI 'n'
-  STR R_INTR_PARM_STACK
-  OUT UART_IO_WRITE_BYTE
-  DEC R_INTR_PARM_STACK  
+  ; LDI 'n'
+  ; STR R_INTR_PARM_STACK
+  ; OUT UART_IO_WRITE_BYTE
+  ; DEC R_INTR_PARM_STACK  
 
-  ; WAIT FOR AND ACCEPT/STORE RESPONSE
+  ; ; WAIT FOR AND ACCEPT/STORE RESPONSE
   
-  SEX R11
+  ; SEX R11
  
-L_TEST_999_016_WFI1:
-  BN2 L_TEST_999_016_WFI1
+; L_TEST_999_016_WFI1:
+  ; BN2 L_TEST_999_016_WFI1
 
-  INP UART_IO_READ_BYTE
-  STR R11
-  INC R11
+  ; INP UART_IO_READ_BYTE
+  ; STR R11
+  ; INC R11
 
-  GHI R11
-  XRI $01
-  BNZ L_TEST_999_016_WFI1
+  ; GHI R11
+  ; XRI $01
+  ; BNZ L_TEST_999_016_WFI1
   
-  SEQ
-  IDL
+  ; SEQ
+  ; IDL
   
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_017
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_017
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_017:
+; P_TEST_999_017:
 
-  CALL P_UART_002_130_GET_CUR_POS
+  ; CALL P_UART_002_130_GET_CUR_POS
   
-  RETN
+  ; RETN
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_018
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_018
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_018:
+; P_TEST_999_018:
 
-  LDI $00
-  STXD
-  LDI $40
-  STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $40
+  ; STXD
   
-  LDI $00
-  STXD
-  LDI $20
-  STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $20
+  ; STXD
 
-  CALL P_MATH_004_018_DIV16
+  ; CALL P_MATH_004_018_DIV16
   
-  CALL P_MATH_004_019_PUSH_QUOTIENT 
+  ; CALL P_MATH_004_019_PUSH_QUOTIENT 
   
-  IRX
-  LDXA
-  PLO R_INTR_TEMP
-  LDX
-  PHI R_INTR_TEMP
+  ; IRX
+  ; LDXA
+  ; PLO R_INTR_TEMP
+  ; LDX
+  ; PHI R_INTR_TEMP
   
-  GHI R_INTR_TEMP
-  STXD
-  GLO R_INTR_TEMP
-  STXD
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  TEXT 'TEST 018 ANS: '
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL  
+  ; GHI R_INTR_TEMP
+  ; STXD
+  ; GLO R_INTR_TEMP
+  ; STXD
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $02
+  ; TEXT 'TEST 018 ANS: '
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
   
-  RETN
+  ; RETN
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_019
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_019
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_019:
+; P_TEST_999_019:
   
-  LDI MYB_INT_CODE_PG
-  STXD
-  LDI HIGH(M_TEST_999_019_A)
-  STXD
-  LDI LOW(M_TEST_999_019_A)
-  STXD
+  ; LDI MYB_INT_CODE_PG
+  ; STXD
+  ; LDI HIGH(M_TEST_999_019_A)
+  ; STXD
+  ; LDI LOW(M_TEST_999_019_A)
+  ; STXD
   
-  CALL P_MATH_004_300_FP_PUSH
+  ; CALL P_MATH_004_300_FP_PUSH
 
-  LDI MYB_INT_CODE_PG
-  STXD
-  LDI HIGH(M_TEST_999_019_B)
-  STXD
-  LDI LOW(M_TEST_999_019_B)
-  STXD
+  ; LDI MYB_INT_CODE_PG
+  ; STXD
+  ; LDI HIGH(M_TEST_999_019_B)
+  ; STXD
+  ; LDI LOW(M_TEST_999_019_B)
+  ; STXD
 
-  CALL P_MATH_004_300_FP_PUSH
+  ; CALL P_MATH_004_300_FP_PUSH
 
-  CALL P_MATH_004_410_FP_DIV
+  ; CALL P_MATH_004_410_FP_DIV
   
-  CALL P_UART_002_200_PRINTF
-  BYTE $04
-  TEXT 'TEST 019 ANS: '
-  BYTE UART_ESC_WORD
-  BYTE UART_ESC_WORD 
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $04
+  ; TEXT 'TEST 019 ANS: '
+  ; BYTE UART_ESC_WORD
+  ; BYTE UART_ESC_WORD 
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
   
-  RETN
+  ; RETN
 
-M_TEST_999_019_A:
-  BYTE $42, $76, $00, $00
-M_TEST_999_019_B:
-  BYTE $41, $20, $00, $00
-
-
-;FP_ADD: 1.5 + 1.25  = 2.75        A=0x3FC00000 B=0x3FA00000
-;FP_SUB: 61.5 - 1.0  = 60.5        A=0x42760000 B=0x3F800000
-;FP_MUL: π × π       = 9.8696...   A=0x40490FDB B=0x40490FDB
-;FP_DIV: 61.5 / 10.0 = 6.15        A=0x42760000 B=0x41200000
+; M_TEST_999_019_A:
+  ; BYTE $42, $76, $00, $00
+; M_TEST_999_019_B:
+  ; BYTE $41, $20, $00, $00
 
 
-;Test 2: A=0x40000000, B=0x40000000  Expected=0x00000000  (2.0 - 2.0 = 0.0)
-;Test 3: A=0x3F800000, B=0x40000000  Expected=0xBF800000  (1.0 - 2.0 = -1.0)
-;Test 4: A=0x42760000, B=0x3F800000  Expected=0x42740000  (61.5 - 1.0 = 60.5)
-;Test 5: A=0xBF800000, B=0xBF800000  Expected=0x00000000  (-1.0 - (-1.0) = 0.0)
+; ;FP_ADD: 1.5 + 1.25  = 2.75        A=0x3FC00000 B=0x3FA00000
+; ;FP_SUB: 61.5 - 1.0  = 60.5        A=0x42760000 B=0x3F800000
+; ;FP_MUL: π × π       = 9.8696...   A=0x40490FDB B=0x40490FDB
+; ;FP_DIV: 61.5 / 10.0 = 6.15        A=0x42760000 B=0x41200000
 
-; Test 10: divide by zero
-; A = 0x3F800000  (1.0)
-; B = 0x00000000  (0.0)
-; Expected = 0x7F800000  (+Infinity)
 
-; Test 11: large / large
-; A = 0x7F000000
-; B = 0x01000000
-; Expected = 0x7F800000  (overflow -> Infinity)
+; ;Test 2: A=0x40000000, B=0x40000000  Expected=0x00000000  (2.0 - 2.0 = 0.0)
+; ;Test 3: A=0x3F800000, B=0x40000000  Expected=0xBF800000  (1.0 - 2.0 = -1.0)
+; ;Test 4: A=0x42760000, B=0x3F800000  Expected=0x42740000  (61.5 - 1.0 = 60.5)
+; ;Test 5: A=0xBF800000, B=0xBF800000  Expected=0x00000000  (-1.0 - (-1.0) = 0.0)
 
-; Test 12: small / large
-; A = 0x01000000
-; B = 0x7F000000
-; Expected = 0x00000000  (underflow -> Zero)
+; ; Test 10: divide by zero
+; ; A = 0x3F800000  (1.0)
+; ; B = 0x00000000  (0.0)
+; ; Expected = 0x7F800000  (+Infinity)
+
+; ; Test 11: large / large
+; ; A = 0x7F000000
+; ; B = 0x01000000
+; ; Expected = 0x7F800000  (overflow -> Infinity)
+
+; ; Test 12: small / large
+; ; A = 0x01000000
+; ; B = 0x7F000000
+; ; Expected = 0x00000000  (underflow -> Zero)
   
-; Test 3: A=0x40000000, B=0x3F800000  Expected=0x40000000  (2.0 / 1.0)
-; Test 4: A=0x40000000, B=0x40000000  Expected=0x3F800000  (2.0 / 2.0)
-; Test 5: A=0x3F800000, B=0x40000000  Expected=0x3F000000  (1.0 / 2.0)
-; Test 6: A=0x40490FDB, B=0x40000000  Expected=0x3FC90FDB  (π / 2.0)
-; Test 7: A=0x42760000, B=0x41200000  Expected=0x40C4CCCD  (61.5 / 10.0)
-; Test 8: A=0x3F800000, B=0x3F800000  Expected=0x3F800000  (1.0 / 1.0)
-; Test 9: A=0xBF800000, B=0x3F800000  Expected=0xBF800000  (-1.0 / 1.0)  
+; ; Test 3: A=0x40000000, B=0x3F800000  Expected=0x40000000  (2.0 / 1.0)
+; ; Test 4: A=0x40000000, B=0x40000000  Expected=0x3F800000  (2.0 / 2.0)
+; ; Test 5: A=0x3F800000, B=0x40000000  Expected=0x3F000000  (1.0 / 2.0)
+; ; Test 6: A=0x40490FDB, B=0x40000000  Expected=0x3FC90FDB  (π / 2.0)
+; ; Test 7: A=0x42760000, B=0x41200000  Expected=0x40C4CCCD  (61.5 / 10.0)
+; ; Test 8: A=0x3F800000, B=0x3F800000  Expected=0x3F800000  (1.0 / 1.0)
+; ; Test 9: A=0xBF800000, B=0x3F800000  Expected=0xBF800000  (-1.0 / 1.0)  
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_020
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_020
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-P_TEST_999_020:
+; P_TEST_999_020:
   
-  LDI MYB_INT_CODE_PG
-  STXD
-  LDI HIGH(M_TEST_999_020_A)
-  STXD
-  LDI LOW(M_TEST_999_020_A)
-  STXD
+  ; LDI MYB_INT_CODE_PG
+  ; STXD
+  ; LDI HIGH(M_TEST_999_020_A)
+  ; STXD
+  ; LDI LOW(M_TEST_999_020_A)
+  ; STXD
   
-  CALL P_MATH_004_300_FP_PUSH
+  ; CALL P_MATH_004_300_FP_PUSH
 
-  CALL P_MATH_004_440_FP_TO_INT
-  
-  LDI MYB_CF_FP_ERR_CD
-  PLO R_INTR_WS1
-  ;--
-  LDN R_INTR_WS1
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $05
-  TEXT 'TEST 020 RESULT: '
-  BYTE UART_ESC_WORD
-  BYTE UART_ESC_WORD 
-  TEXT ' ERROR CD: '
-  BYTE UART_ESC_BYTE
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
-  
-  RETN
-
-M_TEST_999_020_A:
-  BYTE $4B, $00, $00, $00
-
-; test 6
-; Input = 0x4F000000  (2^31 = 2,147,483,648)
-; Expected = 0x80000000
-; Expected R15.1 = 0x00 (no overflow, fits in 32 bits)
-
-; test 7
-; Input = 0x50000000  (2^32 = 4,294,967,296, too large)
-; Expected R15.1 = 0xFF (overflow)
-
-; test 8
-; Input = 0x4B000000  (2^23 = 8,388,608, unbiased exp = 23, no shift needed)
-; Expected = 0x00800000
-
-; test 1
-; Input  = 0x3F800000  (1.0)
-; Expected TOS = 0x00000001
-; Expected R10.1 = 0x00 (positive)
-; Expected R15.1 = 0x00 (no overflow)
-
-; test 2
-; Input  = 0x40000000  (2.0)
-; Expected TOS = 0x00000002
-
-; test 3
-; Input  = 0x42760000  (61.5)
-; Expected TOS = 0x0000003D
-
-; test 4
-; Input  = 0xC0400000  (-3.0)
-; Expected TOS = 0x00000003
-; Expected R10.1 = 0x01 (negative)
-
-; test 5
-; Input  = 0x3F000000  (0.5)
-; Expected TOS = 0x00000000
-
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_021
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_021:
-
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R10 + MYB_INT_CODE_PG
-  BYTE $FF 
-  
-  LDI MYB_INT_CODE_PG
-  STXD
-  LDI HIGH(M_TEST_999_021_A)
-  STXD
-  LDI LOW(M_TEST_999_021_A)
-  STXD
-  
-  CALL P_MATH_004_300_FP_PUSH
-  
-  LOAD R10, M_TEST_999_021_SIGN
-  LDN R10
-  PHI R10
-
-  CALL P_MATH_004_450_FP_FROM_INT
-  
-  LDI MYB_CF_FP_ERR_CD
-  PLO R_INTR_WS1
-  ;--
-  LDN R_INTR_WS1
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $05
-  TEXT 'TEST 021 RESULT: '
-  BYTE UART_ESC_WORD
-  BYTE UART_ESC_WORD 
-  TEXT ' ERROR CD: '
-  BYTE UART_ESC_BYTE
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
-  
-  RETN
-
-M_TEST_999_021_A:
-  BYTE $00, $00, $ff, $ff
-M_TEST_999_021_SIGN:
-  BYTE $00
-
-; Test 6: 0x00800000 (2^23 = 8388608) → 0x4B000000
-; Test 7: 0x80000000 (2^31)           → 0x4F000000
-; Test 8: 0x0000FFFF (65535)          → 0x477FFF00
-
-; test 1
-; Input  = 0x00000000, sign = 0x00
-; Expected = 0x00000000
-
-; test 2
-; Input  = 0x00000001, sign = 0x00
-; Expected = 0x3F800000
-
-; test 3
-; Input  = 0x00000002, sign = 0x00
-; Expected = 0x40000000
-
-; test 4
-; Input  = 0x00000001, sign = 0x01
-; Expected = 0xBF800000
-
-; test 5
-; Input  = 0x0000003D, sign = 0x00
-; Expected = 0x42740000
-
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_022
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
-
-P_TEST_999_022:
-
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R10 + MYB_INT_CODE_PG
-  BYTE $FF 
-  
-  LDI MYB_INT_CODE_PG
-  STXD
-  LDI HIGH(M_TEST_999_022_A)
-  STXD
-  LDI LOW(M_TEST_999_022_A)
-  STXD
-  
-  CALL P_MATH_004_300_FP_PUSH
-  
-  CALL P_MATH_004_380_FP_PRINT
+  ; CALL P_MATH_004_440_FP_TO_INT
   
   ; LDI MYB_CF_FP_ERR_CD
   ; PLO R_INTR_WS1
@@ -1424,7 +1255,7 @@ P_TEST_999_022:
   ; ;--
   ; CALL P_UART_002_200_PRINTF
   ; BYTE $05
-  ; TEXT 'TEST 022 RESULT: '
+  ; TEXT 'TEST 020 RESULT: '
   ; BYTE UART_ESC_WORD
   ; BYTE UART_ESC_WORD 
   ; TEXT ' ERROR CD: '
@@ -1436,513 +1267,682 @@ P_TEST_999_022:
   ; WORD UART_CRLF
   ; BYTE UART_NUL  
   
-  RETN
+  ; RETN
 
-M_TEST_999_022_A:
-  BYTE $40, $49, $0f, $db
+; M_TEST_999_020_A:
+  ; BYTE $4B, $00, $00, $00
+
+; ; test 6
+; ; Input = 0x4F000000  (2^31 = 2,147,483,648)
+; ; Expected = 0x80000000
+; ; Expected R15.1 = 0x00 (no overflow, fits in 32 bits)
+
+; ; test 7
+; ; Input = 0x50000000  (2^32 = 4,294,967,296, too large)
+; ; Expected R15.1 = 0xFF (overflow)
+
+; ; test 8
+; ; Input = 0x4B000000  (2^23 = 8,388,608, unbiased exp = 23, no shift needed)
+; ; Expected = 0x00800000
+
+; ; test 1
+; ; Input  = 0x3F800000  (1.0)
+; ; Expected TOS = 0x00000001
+; ; Expected R10.1 = 0x00 (positive)
+; ; Expected R15.1 = 0x00 (no overflow)
+
+; ; test 2
+; ; Input  = 0x40000000  (2.0)
+; ; Expected TOS = 0x00000002
+
+; ; test 3
+; ; Input  = 0x42760000  (61.5)
+; ; Expected TOS = 0x0000003D
+
+; ; test 4
+; ; Input  = 0xC0400000  (-3.0)
+; ; Expected TOS = 0x00000003
+; ; Expected R10.1 = 0x01 (negative)
+
+; ; test 5
+; ; Input  = 0x3F000000  (0.5)
+; ; Expected TOS = 0x00000000
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_023
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_021
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-R_TEST_999_023_STACK            EQU R11
+; P_TEST_999_021:
 
-P_TEST_999_023:
-
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R10
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R10 + MYB_INT_CODE_PG
+  ; BYTE $FF 
   
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
-  BYTE $FF 
+  ; LDI MYB_INT_CODE_PG
+  ; STXD
+  ; LDI HIGH(M_TEST_999_021_A)
+  ; STXD
+  ; LDI LOW(M_TEST_999_021_A)
+  ; STXD
   
-  ; SET UP OPERAND STACK POINTER
-  LDI MYB_CF_OPERANDS_TOS_HL
-  PLO R_INTR_WS1
-  ;--
-  LDA R_INTR_WS1
-  PHI R_TEST_999_023_STACK
-  LDN R_INTR_WS1
-  PLO R_TEST_999_023_STACK
+  ; CALL P_MATH_004_300_FP_PUSH
+  
+  ; LOAD R10, M_TEST_999_021_SIGN
+  ; LDN R10
+  ; PHI R10
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 023: BEGIN              '
-  BYTE UART_NUL  
+  ; CALL P_MATH_004_450_FP_FROM_INT
+  
+  ; LDI MYB_CF_FP_ERR_CD
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDN R_INTR_WS1
+  ; STXD
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $05
+  ; TEXT 'TEST 021 RESULT: '
+  ; BYTE UART_ESC_WORD
+  ; BYTE UART_ESC_WORD 
+  ; TEXT ' ERROR CD: '
+  ; BYTE UART_ESC_BYTE
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
+  
+  ; RETN
+
+; M_TEST_999_021_A:
+  ; BYTE $00, $00, $ff, $ff
+; M_TEST_999_021_SIGN:
+  ; BYTE $00
+
+; ; Test 6: 0x00800000 (2^23 = 8388608) → 0x4B000000
+; ; Test 7: 0x80000000 (2^31)           → 0x4F000000
+; ; Test 8: 0x0000FFFF (65535)          → 0x477FFF00
+
+; ; test 1
+; ; Input  = 0x00000000, sign = 0x00
+; ; Expected = 0x00000000
+
+; ; test 2
+; ; Input  = 0x00000001, sign = 0x00
+; ; Expected = 0x3F800000
+
+; ; test 3
+; ; Input  = 0x00000002, sign = 0x00
+; ; Expected = 0x40000000
+
+; ; test 4
+; ; Input  = 0x00000001, sign = 0x01
+; ; Expected = 0xBF800000
+
+; ; test 5
+; ; Input  = 0x0000003D, sign = 0x00
+; ; Expected = 0x42740000
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_022
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; P_TEST_999_022:
+
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R10 + MYB_INT_CODE_PG
+  ; BYTE $FF 
+  
+  ; LDI MYB_INT_CODE_PG
+  ; STXD
+  ; LDI HIGH(M_TEST_999_022_A)
+  ; STXD
+  ; LDI LOW(M_TEST_999_022_A)
+  ; STXD
+  
+  ; CALL P_MATH_004_300_FP_PUSH
+  
+  ; CALL P_MATH_004_380_FP_PRINT
+  
+  ; ; LDI MYB_CF_FP_ERR_CD
+  ; ; PLO R_INTR_WS1
+  ; ; ;--
+  ; ; LDN R_INTR_WS1
+  ; ; STXD
+  ; ; ;--
+  ; ; CALL P_UART_002_200_PRINTF
+  ; ; BYTE $05
+  ; ; TEXT 'TEST 022 RESULT: '
+  ; ; BYTE UART_ESC_WORD
+  ; ; BYTE UART_ESC_WORD 
+  ; ; TEXT ' ERROR CD: '
+  ; ; BYTE UART_ESC_BYTE
+  ; ; WORD UART_CRLF
+  ; ; WORD UART_CRLF
+  ; ; WORD UART_CRLF
+  ; ; WORD UART_CRLF
+  ; ; WORD UART_CRLF
+  ; ; BYTE UART_NUL  
+  
+  ; RETN
+
+; M_TEST_999_022_A:
+  ; BYTE $40, $49, $0f, $db
+
+
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_023
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
+
+; R_TEST_999_023_STACK            EQU R11
+
+; P_TEST_999_023:
+
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R14
+  
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  ; BYTE $FF 
+  
+  ; ; SET UP OPERAND STACK POINTER
+  ; LDI MYB_CF_OPERANDS_TOS_HL
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDA R_INTR_WS1
+  ; PHI R_TEST_999_023_STACK
+  ; LDN R_INTR_WS1
+  ; PLO R_TEST_999_023_STACK
+
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 023: BEGIN              '
+  ; BYTE UART_NUL  
     
-  ; PUSH 1 AS INTEGER 
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $01
-  STXD
-  ;--
-  LDI MYB_TK_LIT_INTEGER
-  STXD  
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH 1 AS INTEGER 
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $01
+  ; STXD
+  ; ;--
+  ; LDI MYB_TK_LIT_INTEGER
+  ; STXD  
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 023: AFTER PUSH INT     '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 023: AFTER PUSH INT     '
+  ; BYTE UART_NUL  
 
 
-  ; Test 2: 1 + 64.0        = 65         
-  ; Test 3: 1 + 99.0        = 100        
-  ; Test 4: 1 + (-0.9)      = 0.1        
-  ; Test 5: 1 + (-4.14159)  = -3.141592  ✓
-  ; Test 6: 1 + 0.0         = 1          
-  ; Test 7: 1 + 999999.0    = 1000000
+  ; ; Test 2: 1 + 64.0        = 65         
+  ; ; Test 3: 1 + 99.0        = 100        
+  ; ; Test 4: 1 + (-0.9)      = 0.1        
+  ; ; Test 5: 1 + (-4.14159)  = -3.141592  ✓
+  ; ; Test 6: 1 + 0.0         = 1          
+  ; ; Test 7: 1 + 999999.0    = 1000000
 
-  ; Test 2: float=0x42800000  (64.0)
-  ; Test 3: float=0x42C60000  (99.0)
-  ; Test 4: float=0xBF666666  (-0.9)
-  ; Test 6: float=0x00000000  (0.0)
-  ; Test 7: float=0x497423F0  (999999.0)
+  ; ; Test 2: float=0x42800000  (64.0)
+  ; ; Test 3: float=0x42C60000  (99.0)
+  ; ; Test 4: float=0xBF666666  (-0.9)
+  ; ; Test 6: float=0x00000000  (0.0)
+  ; ; Test 7: float=0x497423F0  (999999.0)
 
-  ; Test 1: C08487ED -4.14159265
+  ; ; Test 1: C08487ED -4.14159265
   
 
-  ; PUSH 0x497423F0
-  LDI $49
-  STXD
-  LDI $74
-  STXD
-  LDI $23
-  STXD
-  LDI $F0
-  STXD
-  ;--
-  LDI MYB_TK_LIT_FLOAT
-  STXD
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH 0x497423F0
+  ; LDI $49
+  ; STXD
+  ; LDI $74
+  ; STXD
+  ; LDI $23
+  ; STXD
+  ; LDI $F0
+  ; STXD
+  ; ;--
+  ; LDI MYB_TK_LIT_FLOAT
+  ; STXD
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 023: AFTER PUSH FLOAT   '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 023: AFTER PUSH FLOAT   '
+  ; BYTE UART_NUL  
   
-  CALL P_MATH_004_460_FP_PROMOTE
-  BYTE MYB_MATH_PROMOTE_A
+  ; CALL P_MATH_004_460_FP_PROMOTE
+  ; BYTE MYB_MATH_PROMOTE_A
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 023: AFTER PROMOTE A    '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 023: AFTER PROMOTE A    '
+  ; BYTE UART_NUL  
  
-  CALL P_MATH_004_420_FP_ADD
+  ; CALL P_MATH_004_420_FP_ADD
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 023: AFTER ADD          '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 023: AFTER ADD          '
+  ; BYTE UART_NUL  
   
-  CALL P_MATH_004_380_FP_PRINT
+  ; CALL P_MATH_004_380_FP_PRINT
 
-  ; DUMMY CRLF
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; ; DUMMY CRLF
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
 
-  ; SET UP OPERAND STACK POINTER
-  LDI MYB_CF_OPERANDS_TOS_HL
-  PLO R_INTR_WS1
-  ;--
-  LDA R_INTR_WS1
-  PHI R_TEST_999_023_STACK
-  LDN R_INTR_WS1
-  PLO R_TEST_999_023_STACK
+  ; ; SET UP OPERAND STACK POINTER
+  ; LDI MYB_CF_OPERANDS_TOS_HL
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDA R_INTR_WS1
+  ; PHI R_TEST_999_023_STACK
+  ; LDN R_INTR_WS1
+  ; PLO R_TEST_999_023_STACK
 
-  LDA R_TEST_999_023_STACK
-  STXD
-  LDN R_TEST_999_023_STACK
-  STXD
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  TEXT 'ENDING TOS: '
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; LDA R_TEST_999_023_STACK
+  ; STXD
+  ; LDN R_TEST_999_023_STACK
+  ; STXD
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $02
+  ; TEXT 'ENDING TOS: '
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
   
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R14
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R10
   
-  RETN
+  ; RETN
 
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_024
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_024
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-R_TEST_999_024_STACK            EQU R11
-P_TEST_999_024_MATH1            EQU R12
+; R_TEST_999_024_STACK            EQU R11
+; P_TEST_999_024_MATH1            EQU R12
 
-P_TEST_999_024:
+; P_TEST_999_024:
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R10
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R14
   
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
-  BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
-  BYTE $FF 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  ; BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
+  ; BYTE $FF 
 
-  ; SET UP MATH AREA PTRS   
-  LDI HIGH(MYB_IW_MATH)
-  PHI P_TEST_999_024_MATH1
+  ; ; SET UP MATH AREA PTRS   
+  ; LDI HIGH(MYB_IW_MATH)
+  ; PHI P_TEST_999_024_MATH1
   
-  ; SET UP OPERAND STACK POINTER
-  LDI MYB_CF_OPERANDS_TOS_HL
-  PLO R_INTR_WS1
-  ;--
-  LDA R_INTR_WS1
-  PHI R_TEST_999_024_STACK
-  LDN R_INTR_WS1
-  PLO R_TEST_999_024_STACK
+  ; ; SET UP OPERAND STACK POINTER
+  ; LDI MYB_CF_OPERANDS_TOS_HL
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDA R_INTR_WS1
+  ; PHI R_TEST_999_024_STACK
+  ; LDN R_INTR_WS1
+  ; PLO R_TEST_999_024_STACK
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 024: BEGIN              '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 024: BEGIN              '
+  ; BYTE UART_NUL  
   
 
-  ; Test 2: 1 + 64.0         float=42800000  (should give D=01, sign=00)
-  ; Test 4: 1 + (-0.9)       float=BF666666  (should give D=FF, sign=00)
-  ; Test 5: 1 + (-4.14159265) float=C08487ED  (should give D=00, sign=01)  
+  ; ; Test 2: 1 + 64.0         float=42800000  (should give D=01, sign=00)
+  ; ; Test 4: 1 + (-0.9)       float=BF666666  (should give D=FF, sign=00)
+  ; ; Test 5: 1 + (-4.14159265) float=C08487ED  (should give D=00, sign=01)  
 
-  ; PUSH C08487ED -4.14159265
-  LDI $c0
-  STXD
-  LDI $84
-  STXD
-  LDI $87
-  STXD
-  LDI $ed
-  STXD
-  ;--
-  LDI MYB_TK_LIT_FLOAT
-  STXD
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH C08487ED -4.14159265
+  ; LDI $c0
+  ; STXD
+  ; LDI $84
+  ; STXD
+  ; LDI $87
+  ; STXD
+  ; LDI $ed
+  ; STXD
+  ; ;--
+  ; LDI MYB_TK_LIT_FLOAT
+  ; STXD
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 024: AFTER PUSH FLOAT   '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 024: AFTER PUSH FLOAT   '
+  ; BYTE UART_NUL  
   
-  CALL P_MATH_004_330_FP_PEEK
+  ; CALL P_MATH_004_330_FP_PEEK
 
-  LDI MYB_MATH_FP_SA1_SIGN
-  PLO P_TEST_999_024_MATH1
-  ;--
-  LDA P_TEST_999_024_MATH1
-  STXD
-  LDA P_TEST_999_024_MATH1
-  STXD
-  LDA P_TEST_999_024_MATH1
-  STXD
-  LDA P_TEST_999_024_MATH1
-  STXD
-  LDA P_TEST_999_024_MATH1
-  STXD
-  LDA P_TEST_999_024_MATH1
-  STXD
-  CALL P_UART_002_200_PRINTF
-  BYTE $06
-  TEXT 'TEST 024: SA_1: '
-  BYTE UART_ESC_WORD
-  BYTE UART_ESC_WORD
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; LDI MYB_MATH_FP_SA1_SIGN
+  ; PLO P_TEST_999_024_MATH1
+  ; ;--
+  ; LDA P_TEST_999_024_MATH1
+  ; STXD
+  ; LDA P_TEST_999_024_MATH1
+  ; STXD
+  ; LDA P_TEST_999_024_MATH1
+  ; STXD
+  ; LDA P_TEST_999_024_MATH1
+  ; STXD
+  ; LDA P_TEST_999_024_MATH1
+  ; STXD
+  ; LDA P_TEST_999_024_MATH1
+  ; STXD
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $06
+  ; TEXT 'TEST 024: SA_1: '
+  ; BYTE UART_ESC_WORD
+  ; BYTE UART_ESC_WORD
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
 
-  CALL P_MATH_004_441_FP_ADD_INT
+  ; CALL P_MATH_004_441_FP_ADD_INT
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 024: AFTER 441 ADD INT  '
-  BYTE UART_NUL  
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 024: AFTER 441 ADD INT  '
+  ; BYTE UART_NUL  
   
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R14
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R10
   
-  RETN
+  ; RETN
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_025
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_025
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-R_TEST_999_025_STACK            EQU R11
-P_TEST_999_025_MATH1            EQU R12
+; R_TEST_999_025_STACK            EQU R11
+; P_TEST_999_025_MATH1            EQU R12
 
-P_TEST_999_025:
+; P_TEST_999_025:
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R10
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R14
   
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
-  BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
-  BYTE $FF 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  ; BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
+  ; BYTE $FF 
 
-  ; SET UP MATH AREA PTRS   
-  LDI HIGH(MYB_IW_MATH)
-  PHI P_TEST_999_025_MATH1
+  ; ; SET UP MATH AREA PTRS   
+  ; LDI HIGH(MYB_IW_MATH)
+  ; PHI P_TEST_999_025_MATH1
   
-  ; SET UP OPERAND STACK POINTER
-  LDI MYB_CF_OPERANDS_TOS_HL
-  PLO R_INTR_WS1
-  ;--
-  LDA R_INTR_WS1
-  PHI R_TEST_999_025_STACK
-  LDN R_INTR_WS1
-  PLO R_TEST_999_025_STACK
+  ; ; SET UP OPERAND STACK POINTER
+  ; LDI MYB_CF_OPERANDS_TOS_HL
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDA R_INTR_WS1
+  ; PHI R_TEST_999_025_STACK
+  ; LDN R_INTR_WS1
+  ; PLO R_TEST_999_025_STACK
 
-  GHI R_TEST_999_025_STACK
-  STXD
-  GLO R_TEST_999_025_STACK
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  TEXT 'TEST 025: BEGIN OPERAND TOS: '
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; GHI R_TEST_999_025_STACK
+  ; STXD
+  ; GLO R_TEST_999_025_STACK
+  ; STXD
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $02
+  ; TEXT 'TEST 025: BEGIN OPERAND TOS: '
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
   
-  ; PUSH 1
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $00
-  STXD
-  LDI $01
-  STXD
-  ;--
-  LDI MYB_TK_LIT_INTEGER
-  STXD
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH 1
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $00
+  ; STXD
+  ; LDI $01
+  ; STXD
+  ; ;--
+  ; LDI MYB_TK_LIT_INTEGER
+  ; STXD
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 025: AFTER PUSH INT     '
-  BYTE UART_NUL
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 025: AFTER PUSH INT     '
+  ; BYTE UART_NUL
 
-  ; PROMOTE INTEGER TO FLOAT
-  CALL P_MATH_004_460_FP_PROMOTE
-  BYTE MYB_MATH_PROMOTE_B
+  ; ; PROMOTE INTEGER TO FLOAT
+  ; CALL P_MATH_004_460_FP_PROMOTE
+  ; BYTE MYB_MATH_PROMOTE_B
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 025: AFTER PROMOTE B    '
-  BYTE UART_NUL
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 025: AFTER PROMOTE B    '
+  ; BYTE UART_NUL
   
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R14
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R10
   
-  RETN
+  ; RETN
 
 
-  ; --------------------------------------------------
-  ; 
-  ; P_TEST_999_026
-  ; 
-  ; 
-  ;
-  ; --------------------------------------------------
+  ; ; --------------------------------------------------
+  ; ; 
+  ; ; P_TEST_999_026
+  ; ; 
+  ; ; 
+  ; ;
+  ; ; --------------------------------------------------
 
-R_TEST_999_026_STACK            EQU R11
-P_TEST_999_026_MATH1            EQU R12
+; R_TEST_999_026_STACK            EQU R11
+; P_TEST_999_026_MATH1            EQU R12
 
-P_TEST_999_026:
+; P_TEST_999_026:
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R10
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R14
   
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SET_PAGES
-  BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
-  BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
-  BYTE $FF 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SET_PAGES
+  ; BYTE MMU_ARG_R11 + MYB_INT_WORK_PG
+  ; BYTE MMU_ARG_R12 + MYB_INT_WORK_PG
+  ; BYTE $FF 
 
-  ; SET UP MATH AREA PTRS   
-  LDI HIGH(MYB_IW_MATH)
-  PHI P_TEST_999_026_MATH1
+  ; ; SET UP MATH AREA PTRS   
+  ; LDI HIGH(MYB_IW_MATH)
+  ; PHI P_TEST_999_026_MATH1
   
-  ; SET UP OPERAND STACK POINTER
-  LDI MYB_CF_OPERANDS_TOS_HL
-  PLO R_INTR_WS1
-  ;--
-  LDA R_INTR_WS1
-  PHI R_TEST_999_026_STACK
-  LDN R_INTR_WS1
-  PLO R_TEST_999_026_STACK
+  ; ; SET UP OPERAND STACK POINTER
+  ; LDI MYB_CF_OPERANDS_TOS_HL
+  ; PLO R_INTR_WS1
+  ; ;--
+  ; LDA R_INTR_WS1
+  ; PHI R_TEST_999_026_STACK
+  ; LDN R_INTR_WS1
+  ; PLO R_TEST_999_026_STACK
 
-  GHI R_TEST_999_026_STACK
-  STXD
-  GLO R_TEST_999_026_STACK
-  STXD
-  ;--
-  CALL P_UART_002_200_PRINTF
-  BYTE $02
-  TEXT 'TEST 026: BEGIN OPERAND TOS: '
-  BYTE UART_ESC_WORD
-  WORD UART_CRLF
-  BYTE UART_NUL
+  ; GHI R_TEST_999_026_STACK
+  ; STXD
+  ; GLO R_TEST_999_026_STACK
+  ; STXD
+  ; ;--
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $02
+  ; TEXT 'TEST 026: BEGIN OPERAND TOS: '
+  ; BYTE UART_ESC_WORD
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL
 
-  ; TEST 1: 64.0          FLOAT=42800000
-  ; TEST 2: -0.9          FLOAT=BF666666
-  ; TEST 3: -4.14159265   FLOAT=C08487ED
+  ; ; TEST 1: 64.0          FLOAT=42800000
+  ; ; TEST 2: -0.9          FLOAT=BF666666
+  ; ; TEST 3: -4.14159265   FLOAT=C08487ED
   
-  ; PUSH C08487ED
-  LDI $C0
-  STXD
-  LDI $84
-  STXD
-  LDI $87
-  STXD
-  LDI $ED
-  STXD
-  ;--
-  LDI MYB_TK_LIT_FLOAT
-  STXD
-  ;--
-  SEP R_INTR_FAST
-  BYTE S_VARS_EXPR_PUSH
-  BYTE MYB_ES_OPERAND
+  ; ; PUSH C08487ED
+  ; LDI $C0
+  ; STXD
+  ; LDI $84
+  ; STXD
+  ; LDI $87
+  ; STXD
+  ; LDI $ED
+  ; STXD
+  ; ;--
+  ; LDI MYB_TK_LIT_FLOAT
+  ; STXD
+  ; ;--
+  ; SEP R_INTR_FAST
+  ; BYTE S_VARS_EXPR_PUSH
+  ; BYTE MYB_ES_OPERAND
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 026: AFTER PUSH INT     '
-  BYTE UART_NUL
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 026: AFTER PUSH INT     '
+  ; BYTE UART_NUL
 
-  ; CONVERT FLOAT TO INTEGER
-  CALL P_MATH_004_090_FP_TO_INT
-  BYTE MYB_MATH_PROMOTE_B
+  ; ; CONVERT FLOAT TO INTEGER
+  ; CALL P_MATH_004_090_FP_TO_INT
+  ; BYTE MYB_MATH_PROMOTE_B
 
-  CALL P_UTIL_003_998_PRINT_2_OPERANDS
-  TEXT 'TEST 026: AFTER FP_TO_INT    '
-  BYTE UART_NUL
+  ; CALL P_UTIL_003_998_PRINT_2_OPERANDS
+  ; TEXT 'TEST 026: AFTER FP_TO_INT    '
+  ; BYTE UART_NUL
   
-  CALL P_UART_002_200_PRINTF
-  BYTE $00
-  WORD UART_CRLF
-  WORD UART_CRLF
-  WORD UART_CRLF
-  BYTE UART_NUL  
+  ; CALL P_UART_002_200_PRINTF
+  ; BYTE $00
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; WORD UART_CRLF
+  ; BYTE UART_NUL  
 
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R14
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R10
   
-  RETN
+  ; RETN
   
   ; --------------------------------------------------
   ; 
@@ -1956,16 +1956,18 @@ R_TEST_999_027_HEAP             EQU R11
 
 P_TEST_999_027:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R10
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R14
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R10
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R14
+  BYTE S_UTIL_SAVE_R10_R14  
   
   SEP R_INTR_FAST
   BYTE S_UTIL_SET_PAGES
@@ -2030,16 +2032,18 @@ L_TEST_999_027_A1_ALL:
   WORD UART_CRLF
   BYTE UART_NUL  
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R14
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R10
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R14
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R10
+  BYTE S_UTIL_RESTORE_R10_R14  
   
   RETN
   
@@ -2197,12 +2201,14 @@ R_TEST_999_028_OWNER            EQU R13
 
 P_TEST_999_028_ALLOC_FILL:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13
 
   ; POP ARGS: FILL, LENGTH, OWNER.0, OWNER.1
   IRX
@@ -2303,12 +2309,14 @@ L_TEST_999_028_ERR:
 
 L_TEST_999_028_EXIT:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
+  BYTE S_UTIL_RESTORE_R11_R13  
 
   RETN
 
@@ -2423,10 +2431,12 @@ R_TEST_999_029_ADDR             EQU R13
 
 P_TEST_999_029_FREE:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13  
 
   ; POP ARGS: ADDR.0, ADDR.1
   IRX
@@ -2464,10 +2474,12 @@ P_TEST_999_029_FREE:
   WORD UART_CRLF
   BYTE UART_NUL
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
+  BYTE S_UTIL_RESTORE_R11_R13  
 
   RETN
   
@@ -2586,12 +2598,14 @@ R_TEST_999_030_ADDR             EQU R13
 
 P_TEST_999_030_SETOWN:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13  
 
   ; POP ARGS: OWNER.0, OWNER.1, ADDR.0, ADDR.1
   IRX
@@ -2643,12 +2657,14 @@ P_TEST_999_030_SETOWN:
   WORD UART_CRLF
   BYTE UART_NUL
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
+  BYTE S_UTIL_RESTORE_R11_R13  
 
   RETN
   
@@ -2878,12 +2894,14 @@ R_TEST_999_031_LEN              EQU R13   ; .0 = LENGTH
 
 P_TEST_999_031_SET_CELL:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13  
 
   SEP R_INTR_FAST
   BYTE S_UTIL_SET_PAGES
@@ -2923,12 +2941,14 @@ P_TEST_999_031_SET_CELL:
   GLO R_TEST_999_031_LEN            ; +$18 LENGTH_L
   STR R_TEST_999_031_CELL
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
+  BYTE S_UTIL_RESTORE_R11_R13  
 
   RETN
 
@@ -2948,12 +2968,14 @@ P_TEST_999_031_SET_CELL:
 
 P_TEST_999_031_SHOW_CELL:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13  
 
   SEP R_INTR_FAST
   BYTE S_UTIL_SET_PAGES
@@ -3002,12 +3024,14 @@ P_TEST_999_031_SHOW_CELL:
   WORD UART_CRLF
   BYTE UART_NUL
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
+  BYTE S_UTIL_RESTORE_R11_R13  
 
   RETN
 
@@ -3030,8 +3054,10 @@ R_TEST_999_031_REC              EQU R12
 
 P_TEST_999_031_PACK:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
+  BYTE S_UTIL_SAVE_R11_R12  
 
   CALL P_STNG_007_060_HEAP_PACK
   ;--
@@ -3081,8 +3107,10 @@ L_TEST_999_031_PACK_ERR:
 
 L_TEST_999_031_PACK_EXIT:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
+  BYTE S_UTIL_RESTORE_R11_R12
 
   RETN
 
@@ -3358,12 +3386,14 @@ R_TEST_999_032_OWNER            EQU R13
 
 P_TEST_999_032_ALLOC:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R11
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13  
 
   ; POP ARGS: FILL, LENGTH, OWNER.0, OWNER.1
   IRX
@@ -3476,12 +3506,14 @@ L_TEST_999_032_ERR:
 
 L_TEST_999_032_ALLOC_EXIT:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R13
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R11
+  BYTE S_UTIL_RESTORE_R11_R13  
 
   RETN
   
@@ -3619,10 +3651,12 @@ R_TEST_999_033_RC               EQU R13   ; .0 = RC
 
 P_TEST_999_033_ENSURE:
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R12
-  SEP R_INTR_FAST
-  BYTE S_UTIL_SAVE_R13
+  BYTE S_UTIL_SAVE_R11_R13  
 
   ; POP ARGS: BYTES.0, BYTES.1
   IRX
@@ -3660,9 +3694,696 @@ P_TEST_999_033_ENSURE:
   WORD UART_CRLF
   BYTE UART_NUL
 
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  SEP R_INTR_FAST
+  BYTE S_UTIL_RESTORE_R11_R13  
+
+  RETN
+  
+  
+  ; --------------------------------------------------
+  ;
+  ; P_TEST_999_034
+  ;
+  ; ASSIGN TESTS (D = 0F00, S1 = 0F20, S2 = 0F40, SE = 0F60):
+  ;   SETUP  S1 = "HHHHH" (TEXT 0003), S2 = "II" (TEXT 000B)
+  ;   A1  D <- S1   EMPTY D GETS A COPY      D = 07-0010 LEN 5
+  ;   A2  D <- S2   OLD BLOCK FREED          D = 07-0018 LEN 2
+  ;   A3  D <- SE   D EMPTIED, BLOCK FREED   D = 00-0000 LEN 0
+  ;   A4  D <- S1, THEN D <- D (SELF)        D = 07-0025 LEN 5
+  ;
+  ; --------------------------------------------------
+
+P_TEST_999_034:
+
+  CALL P_STNG_007_010_HEAP_INIT
+
+  ;-- SETUP: S1 = 5 x 'H'
+  LDI $0F
+  STXD
+  LDI $20
+  STXD
+  LDI $05
+  STXD
+  LDI 'H'
+  STXD
+  CALL P_TEST_999_032_ALLOC
+
+  ;-- SETUP: S2 = 2 x 'I'
+  LDI $0F
+  STXD
+  LDI $40
+  STXD
+  LDI $02
+  STXD
+  LDI 'I'
+  STXD
+  CALL P_TEST_999_032_ALLOC
+
+  CALL P_STNG_007_030_HEAP_DUMP
+
+  ;-- A1: D <- S1
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  LDI $0F
+  STXD
+  LDI $20
+  STXD
+  CALL P_TEST_999_034_ASSIGN
+  ;--
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_031_SHOW_CELL
+
+  ;-- A2: D <- S2
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  LDI $0F
+  STXD
+  LDI $40
+  STXD
+  CALL P_TEST_999_034_ASSIGN
+  ;--
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_031_SHOW_CELL
+  CALL P_STNG_007_030_HEAP_DUMP
+
+  ;-- A3: D <- SE (EMPTY)
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  LDI $0F
+  STXD
+  LDI $60
+  STXD
+  CALL P_TEST_999_034_ASSIGN
+  ;--
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_031_SHOW_CELL
+  CALL P_STNG_007_030_HEAP_DUMP
+
+  ;-- A4: D <- S1, THEN D <- D
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  LDI $0F
+  STXD
+  LDI $20
+  STXD
+  CALL P_TEST_999_034_ASSIGN
+  ;--
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_034_ASSIGN
+  ;--
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_031_SHOW_CELL
+  CALL P_STNG_007_030_HEAP_DUMP
+
+  RETN
+
+  ; --------------------------------------------------
+  ;
+  ; P_TEST_999_034_ASSIGN
+  ;
+  ; PUSH ARGUMENTS:
+  ;  DESTINATION CELL WORD (H,L)
+  ;  SOURCE CELL WORD (H,L)
+  ;
+  ; PULL ARGUMENTS:
+  ;  NONE
+  ;
+  ; CALLS ASSIGN AND PRINTS THE RC.
+  ;
+  ; --------------------------------------------------
+
+R_TEST_999_034_RC               EQU R11   ; .0 = RC
+R_TEST_999_034_DEST             EQU R12
+R_TEST_999_034_SRC              EQU R13
+
+P_TEST_999_034_ASSIGN:
+
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R13
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SAVE_R11_R13  
+
+  ; POP ARGS: SRC.0, SRC.1, DEST.0, DEST.1
+  IRX
+  LDXA
+  PLO R_TEST_999_034_SRC
+  LDXA
+  PHI R_TEST_999_034_SRC
+  LDXA
+  PLO R_TEST_999_034_DEST
+  LDX
+  PHI R_TEST_999_034_DEST
+
+  ; ASSIGN (DEST H, DEST L, SRC H, SRC L)
+  GHI R_TEST_999_034_DEST
+  STXD
+  GLO R_TEST_999_034_DEST
+  STXD
+  GHI R_TEST_999_034_SRC
+  STXD
+  GLO R_TEST_999_034_SRC
+  STXD
+  ;--
+  CALL P_STNG_007_100_ASSIGN
+  ;--
+  IRX
+  LDX                               ; RC (CONSUMED)
+  PLO R_TEST_999_034_RC
+
+  ; REPORT
+  GHI R_TEST_999_034_DEST
+  STXD
+  GLO R_TEST_999_034_DEST
+  STXD
+  GHI R_TEST_999_034_SRC
+  STXD
+  GLO R_TEST_999_034_SRC
+  STXD
+  GLO R_TEST_999_034_RC
+  STXD
+  ;--
+  CALL P_UART_002_200_PRINTF
+  BYTE $05
+  TEXT 'TEST 034 ASSIGN DEST: '
+  BYTE UART_ESC_WORD
+  TEXT ' SRC: '
+  BYTE UART_ESC_WORD
+  TEXT ' RC: '
+  BYTE UART_ESC_BYTE
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R13
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  SEP R_INTR_FAST
+  BYTE S_UTIL_RESTORE_R11_R13  
+
+  RETN
+  
+  ; --------------------------------------------------
+  ;
+  ; P_TEST_999_035
+  ;
+  ; ASSIGN WITH A PACK (D = 0F00, S1 = 0F20, F = 0F80):
+  ;   FILL  253 x LEN 255 + 1 x LEN 228 (OWNER 0FE0) -> FFE1
+  ;   F     LEN 08 'F'  BLK FFE1 TEXT FFE4
+  ;   S1    LEN 0A 'S'  BLK FFEC TEXT FFEF  -> TOP FFF9
+  ;   FREE F, THEN D <- S1:
+  ;     PACK MOVES S1 TO TEXT FFE4, TOP FFEE
+  ;     D GETS BLK FFEE TEXT FFF1 "SSSSSSSSSS"
+  ;
+  ; --------------------------------------------------
+
+R_TEST_999_035_COUNT            EQU R13
+
+P_TEST_999_035:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SAVE_R13
+
+  CALL P_STNG_007_010_HEAP_INIT
+
+  ;-- FILL: 253 BLOCKS OF LEN 255
+  LDI 253
+  PLO R_TEST_999_035_COUNT
+
+L_TEST_999_035_FILL:
+  LDI $0F
+  STXD
+  LDI $E0
+  STXD
+  LDI $FF
+  STXD
+  CALL P_STNG_007_020_ALLOCATE
+  ;--
+  IRX
+  LDX                               ; RC (CONSUMED)
+  LBNZ L_TEST_999_035_FILL_ERR
+  IRX                               ; DISCARD TEXT ADDR.1
+  IRX                               ; DISCARD TEXT ADDR.0
+  ;--
+  DEC R_TEST_999_035_COUNT
+  GLO R_TEST_999_035_COUNT
+  LBNZ L_TEST_999_035_FILL
+
+  ;-- ONE BLOCK OF LEN 228 -> TOP FFE1
+  LDI $0F
+  STXD
+  LDI $E0
+  STXD
+  LDI 228
+  STXD
+  CALL P_STNG_007_020_ALLOCATE
+  ;--
+  IRX
+  LDX
+  LBNZ L_TEST_999_035_FILL_ERR
+  IRX
+  IRX
+
+  CALL P_TEST_999_032_TOP           ; EXPECT FFE1
+
+  ;-- F: OWNER 0F80, LEN 8, 'F'
+  LDI $0F
+  STXD
+  LDI $80
+  STXD
+  LDI $08
+  STXD
+  LDI 'F'
+  STXD
+  CALL P_TEST_999_032_ALLOC         ; EXPECT TEXT FFE4
+
+  ;-- S1: OWNER 0F20, LEN 10, 'S'
+  LDI $0F
+  STXD
+  LDI $20
+  STXD
+  LDI $0A
+  STXD
+  LDI 'S'
+  STXD
+  CALL P_TEST_999_032_ALLOC         ; EXPECT TEXT FFEF
+
+  CALL P_TEST_999_032_TOP           ; EXPECT FFF9
+
+  ;-- FREE F
+  LDI $FF
+  STXD
+  LDI $E4
+  STXD
+  CALL P_TEST_999_029_FREE
+
+  ;-- D <- S1 (MUST PACK)
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  LDI $0F
+  STXD
+  LDI $20
+  STXD
+  CALL P_TEST_999_034_ASSIGN
+
+  CALL P_TEST_999_032_TOP           ; EXPECT FFFB
+  ;--
+  LDI $0F
+  STXD
+  LDI $20
+  STXD
+  CALL P_TEST_999_031_SHOW_CELL     ; S1 -> FFE4
+  LDI $0F
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_031_SHOW_CELL     ; D  -> FFF1
+
+  LBR L_TEST_999_035_EXIT
+
+L_TEST_999_035_FILL_ERR:
+
+  STXD                              ; RC
+  CALL P_UART_002_200_PRINTF
+  BYTE $01
+  TEXT 'TEST 035 FILL FAILED RC: '
+  BYTE UART_ESC_BYTE
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+L_TEST_999_035_EXIT:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_RESTORE_R13
+
+  RETN
+
+
+  ; --------------------------------------------------
+  ;
+  ; P_TEST_999_036
+  ;
+  ; --------------------------------------------------
+
+  
+P_TEST_999_036:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SAVE_R11
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SAVE_R13
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SET_PAGES
+  BYTE MMU_ARG_R11 + MYB_USR_VARS_PG
+  BYTE $FF
+
+  CALL P_STNG_007_120_TEMP_RESET
+
+  LDI $00
+  PLO R13                           ; CALL NUMBER
+
+L_TEST_999_036_LOOP:
+
+  ; GUARD AGAINST NEVER FULL
+  INC R13
+  GLO R13
+  XRI $28
+  LBZ L_TEST_999_036_FAIL
+
+  CALL P_STNG_007_130_TEMP_ALLOC
+  ;--
+  IRX
+  LDX                               ; RC
+  LBNZ L_TEST_999_036_FULL
+  ;--
+  IRX
+  LDXA
+  PHI R11
+  LDX
+  PLO R11
+
+  ; PRINT CALL#, CELL, TYPE, TEXT ADDR, LEN
+  GLO R13
+  STXD
+  GHI R11
+  STXD
+  GLO R11
+  STXD
+  ;--
+  GLO R11
+  ADI VARS_CELL_TYPE
+  PLO R11
+  ;--
+  LDA R11                           ; TYPE
+  STXD
+  LDA R11                           ; PAGE
+  STXD
+  LDA R11                           ; ADDR H
+  STXD
+  LDA R11                           ; ADDR L
+  STXD
+  INC R11                           ; SKIP LEN H
+  LDN R11                           ; LEN L
+  STXD
+  ;--
+  CALL P_UART_002_200_PRINTF
+  BYTE $08
+  TEXT 'TEST 036 ALLOC '
+  BYTE UART_ESC_BYTE
+  TEXT ' CELL: '
+  BYTE UART_ESC_WORD
+  TEXT ' TYPE: '
+  BYTE UART_ESC_BYTE
+  TEXT ' TEXT: '
+  BYTE UART_ESC_BYTE
+  TEXT '-'
+  BYTE UART_ESC_WORD
+  TEXT ' LEN: '
+  BYTE UART_ESC_BYTE
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+  LBR L_TEST_999_036_LOOP
+
+L_TEST_999_036_FULL:
+
+  GLO R13
+  STXD
+  CALL P_UART_002_200_PRINTF
+  BYTE $01
+  TEXT 'TEST 036 FULL ON CALL '
+  BYTE UART_ESC_BYTE
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+  ; RESET, THEN THE NEXT ALLOC MUST BE F800
+  CALL P_STNG_007_120_TEMP_RESET
+  CALL P_STNG_007_130_TEMP_ALLOC
+  ;--
+  IRX
+  LDX                               ; RC
+  LBNZ L_TEST_999_036_FAIL
+  ;--
+  IRX
+  LDXA
+  PHI R11
+  LDX
+  PLO R11
+  ;--
+  GHI R11
+  STXD
+  GLO R11
+  STXD
+  CALL P_UART_002_200_PRINTF
+  BYTE $02
+  TEXT 'TEST 036 AFTER RESET CELL: '
+  BYTE UART_ESC_WORD
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+  LBR L_TEST_999_036_EXIT
+
+L_TEST_999_036_FAIL:
+
+  CALL P_UART_002_200_PRINTF
+  BYTE $00
+  TEXT 'TEST 036 FAILED'
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+L_TEST_999_036_EXIT:
+
+  ; LEAVE ALL SLOTS FREE
+  CALL P_STNG_007_120_TEMP_RESET
+
   SEP R_INTR_FAST
   BYTE S_UTIL_RESTORE_R13
   SEP R_INTR_FAST
-  BYTE S_UTIL_RESTORE_R12
+  BYTE S_UTIL_RESTORE_R11
+
+  RETN
+  
+  ; --------------------------------------------------
+  ;
+  ; P_TEST_999_037
+  ;
+  ; --------------------------------------------------
+  
+  
+  ; HELPER: PUSH DEST H,L, SRC H,L
+  ; CALLS APPEND, PRINTS RC AND DEST LENGTH
+
+P_TEST_999_037_APP:
+
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R11
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_SAVE_R12
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SAVE_R11_R12  
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SET_PAGES
+  BYTE MMU_ARG_R11 + MYB_USR_VARS_PG
+  BYTE $FF
+
+  ; POP SRC (R12), DEST (R11)
+  IRX
+  LDXA
+  PLO R12
+  LDXA
+  PHI R12
+  LDXA
+  PLO R11
+  LDX
+  PHI R11
+
+  ; CALL APPEND
+  GHI R11
+  STXD
+  GLO R11
+  STXD
+  GHI R12
+  STXD
+  GLO R12
+  STXD
+  ;--
+  CALL P_STNG_007_140_APPEND
+  ;--
+  IRX
+  LDX
+  PLO R12                           ; RC
+
+  ; PRINT SRC CELL, RC, DEST LENGTH
+  GLO R11
+  ADI VARS_CELL_LENGTH_L
+  PLO R11
+  ;--
+  GLO R12
+  STXD
+  LDN R11
+  STXD
+  ;--
+  CALL P_UART_002_200_PRINTF
+  BYTE $02
+  TEXT 'TEST 037 APPEND RC: '
+  BYTE UART_ESC_BYTE
+  TEXT ' DEST LEN: '
+  BYTE UART_ESC_BYTE
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R12
+  ; SEP R_INTR_FAST
+  ; BYTE S_UTIL_RESTORE_R11
+  SEP R_INTR_FAST
+  BYTE S_UTIL_RESTORE_R11_R12  
+
+  RETN
+
+
+P_TEST_999_037:
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_SAVE_R13
+
+  ; T1 = F800, T2 = F820 (STAYS EMPTY)
+  CALL P_STNG_007_120_TEMP_RESET
+  CALL P_STNG_007_130_TEMP_ALLOC
+  IRX
+  LDX
+  LBNZ L_TEST_999_037_FAIL
+  IRX
+  IRX                               ; DISCARD CELL (F800)
+  ;--
+  CALL P_STNG_007_130_TEMP_ALLOC
+  IRX
+  LDX
+  LBNZ L_TEST_999_037_FAIL
+  IRX
+  IRX                               ; DISCARD CELL (F820)
+
+  ; 1. T1 += A (VARIABLE)         -> RC 00 LEN 05
+  LDI $F8
+  STXD
+  LDI $00
+  STXD
+  LDI $00
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_037_APP
+
+  ; 2. T1 += LITERAL              -> RC 00 LEN 0A
+  LDI $F8
+  STXD
+  LDI $00
+  STXD
+  LDI $00
+  STXD
+  LDI $20
+  STXD
+  CALL P_TEST_999_037_APP
+
+  ; 3. T1 += T2 (EMPTY TEMP)      -> RC 00 LEN 0A
+  LDI $F8
+  STXD
+  LDI $00
+  STXD
+  LDI $F8
+  STXD
+  LDI $20
+  STXD
+  CALL P_TEST_999_037_APP
+
+  ; 4. SHOW T1 TEXT               -> HELLOHELLO
+  LDI $F8
+  STXD
+  LDI $00
+  STXD
+  CALL P_STNG_007_110_PRINT_CELL
+  ;--
+  CALL P_UART_002_200_PRINTF
+  BYTE $00
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+  ; 5. T1 += T1, FIVE TIMES
+  ;    -> 14, 28, 50, A0, THEN RC 04 LEN A0
+  LDI $05
+  PLO R13
+
+L_TEST_999_037_DOUBLE:
+
+  LDI $F8
+  STXD
+  LDI $00
+  STXD
+  LDI $F8
+  STXD
+  LDI $00
+  STXD
+  CALL P_TEST_999_037_APP
+  ;--
+  DEC R13
+  GLO R13
+  LBNZ L_TEST_999_037_DOUBLE
+
+  LBR L_TEST_999_037_EXIT
+
+L_TEST_999_037_FAIL:
+
+  CALL P_UART_002_200_PRINTF
+  BYTE $00
+  TEXT 'TEST 037 ALLOC FAILED'
+  WORD UART_CRLF
+  BYTE UART_NUL
+
+L_TEST_999_037_EXIT:
+
+  CALL P_STNG_007_120_TEMP_RESET
+
+  SEP R_INTR_FAST
+  BYTE S_UTIL_RESTORE_R13
 
   RETN

@@ -1,0 +1,117 @@
+  ; --------------------------------------------------
+  ; DOS INTERFACE AREA (MYB_DWA_DOS_INTERFACE, PAGE 3)
+  ; --------------------------------------------------
+
+V_DOS_008_PARMS                 EQU $00   ; 16  OS PARAMETER BLOCK
+V_DOS_008_MODE                  EQU $10   ; 1   OUTPUT MODE
+V_DOS_008_COUNT                 EQU $11   ; 3   BYTE COUNT H,M,L
+V_DOS_008_POS                   EQU $14   ; 2   BUFFER POINTER H,L
+V_DOS_008_LBA                   EQU $16   ; 2   SECTOR NUMBER H,L
+V_DOS_008_PATH                  EQU $20   ; 128 PATH, NUL TERMINATED
+;--
+V_DOS_008_PATH_MAX              EQU 127
+;--
+V_DOS_008_SOFT                  EQU $1A   ; 1 = 900 RETURNS ON AN                                          ;     OS ERROR (NO RESET)
+;--
+DOS_008_MODE_UART               EQU $00
+DOS_008_MODE_COUNT              EQU $01
+DOS_008_MODE_FILE               EQU $02
+;--
+DOS_008_FCB                     EQU $04
+DOS_008_SECTOR                  EQU $0200
+
+  ; DOS PRIMITIVES
+L_OS_000_800_OS_CALL                      EQU $0800
+OSPG                                      EQU $00
+OSSTPG                                    EQU $01
+M_OS_CALL_SAVE_AREA                       EQU $C000
+
+; ----------------------------------------------------------
+;
+; OS CALL SAVE AREA (CSA)
+;
+;-- PAGE SETTINGS
+CSA_PAGE_REG0                             EQU $00
+CSA_PAGE_REG1                             EQU $01
+CSA_PAGE_REG2                             EQU $02
+CSA_PAGE_REG3                             EQU $03
+CSA_PAGE_REG4                             EQU $04
+CSA_PAGE_REG5                             EQU $05
+CSA_PAGE_REG6                             EQU $07
+CSA_PAGE_REG7                             EQU $08
+CSA_PAGE_REG8                             EQU $09
+CSA_PAGE_REG9                             EQU $0A
+CSA_PAGE_REG10                            EQU $0B
+CSA_PAGE_REG11                            EQU $0B
+CSA_PAGE_REG12                            EQU $0C
+CSA_PAGE_REG13                            EQU $0D
+CSA_PAGE_REG14                            EQU $0E
+CSA_PAGE_REG15                            EQU $0F
+;-- REGISTER SETTINGS
+CSA_REG0                                  EQU $10
+CSA_REG1                                  EQU $12
+CSA_REG2                                  EQU $14
+CSA_REG3                                  EQU $16
+CSA_REG4                                  EQU $18
+CSA_REG5                                  EQU $1A
+CSA_REG6                                  EQU $1C
+CSA_REG7                                  EQU $1E
+CSA_REG8                                  EQU $20
+CSA_REG9                                  EQU $22
+CSA_REG10                                 EQU $24
+CSA_REG11                                 EQU $26
+CSA_REG12                                 EQU $28
+CSA_REG13                                 EQU $2A
+CSA_REG14                                 EQU $2C
+CSA_REG15                                 EQU $2E
+;-- MISC SETTINGS
+CSA_RETURN_PT_P                           EQU $30
+CSA_RETURN_PT_H                           EQU $31
+CSA_RETURN_PT_L                           EQU $32
+CSA_LAUNCH_ADDR_P                         EQU $33
+CSA_LAUNCH_ADDR_H                         EQU $34
+CSA_LAUNCH_ADDR_L                         EQU $35
+CSA_CALL_DATA_P                           EQU $36
+CSA_CALL_DATA_H                           EQU $37
+CSA_CALL_DATA_L                           EQU $38
+CSA_RETURN_CD                             EQU $39
+
+; ----------------------------------------------------------
+;
+; SYSTEM ROUTINES CALL LABELS
+;
+OS_000_SEND_STRING                        EQU $00
+OS_000_PRINT_DATA                         EQU $01
+OS_000_USER_DELAY                         EQU $02
+OS_000_SET_COMSTOR_STATUS                 EQU $03
+OS_000_SET_CURSOR                         EQU $04
+OS_000_ZAP_MEMORY                         EQU $05
+OS_000_COPY_MEMORY                        EQU $06
+OS_000_DUMMY1                             EQU $07
+;--
+OS_000_CONV_HEX_DEC_32                    EQU $08
+OS_000_EXTRACT_CONVERT_NBR                EQU $09
+OS_000_PROMPT_ACCEPT_INPUT                EQU $0A
+OS_000_COMPARE_BYTE_SEQUENCE              EQU $0B
+
+;--
+OS_000_EXEC_DOS                           EQU $10
+;--
+OS_000_PARSE_PATH                         EQU $18
+OS_000_PROCESS_PATH                       EQU $19
+;--
+OS_000_ADD16                              EQU $20
+OS_000_SUB16                              EQU $21
+OS_000_DIV16                              EQU $22
+OS_000_MUL16                              EQU $23
+OS_000_CMP16                              EQU $24
+
+OS_000_SAVE_BINARY_FILE                   EQU $30
+OS_000_LOAD_BINARY_FILE                   EQU $31
+OS_000_OPEN_OWR_DYN_FILE                  EQU $32
+OS_000_SEEK_FILE                          EQU $33
+OS_000_WRITE_DYN_FILE                     EQU $34
+OS_000_READ_DYN_FILE                      EQU $35
+OS_000_CLOSE_FILE                         EQU $36
+OS_000_OPEN_RD_DYN_FILE                   EQU $37
+OS_000_ZAP_BUFFER                         EQU $38

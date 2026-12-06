@@ -83,31 +83,33 @@ MYB_MATH_FP_SA2_MANT_23_16                EQU $8F
 MYB_MATH_FP_SA2_MANT_15_8                 EQU $90
 MYB_MATH_FP_SA2_MANT_7_0                  EQU $91
 MYB_MATH_FP_SA2_GRD_RND                   EQU $92
+MYB_MATH_FP_LZ                            EQU $93
+MYB_MATH_FP_SKIP                          EQU $94
 ;-- SCRATCH AREAS
-MYB_MATH_SA_1                             EQU $93
-MYB_MATH_SA_2                             EQU $94
-MYB_MATH_SA_3                             EQU $95
-MYB_MATH_SA_4                             EQU $96
+MYB_MATH_SA_1                             EQU $95
+MYB_MATH_SA_2                             EQU $96
+MYB_MATH_SA_3                             EQU $97
+MYB_MATH_SA_4                             EQU $98
 ;-- BASE CONVERSION VALUES
-MYB_MATH_CONV_ARG11                       EQU $97
-MYB_MATH_CONV_ARG12                       EQU $98
-MYB_MATH_CONV_ARG13                       EQU $99
-MYB_MATH_CONV_ARG14                       EQU $9A
+MYB_MATH_CONV_ARG11                       EQU $99
+MYB_MATH_CONV_ARG12                       EQU $9A
+MYB_MATH_CONV_ARG13                       EQU $9B
+MYB_MATH_CONV_ARG14                       EQU $9C
 ;-- TEMP DIGIT WORK
-MYB_MATH_TD1                              EQU $9B
-MYB_MATH_TD2                              EQU $A7
-MYB_MATH_TD3                              EQU $B3
-MYB_MATH_TD4                              EQU $BF
+MYB_MATH_TD1                              EQU $9D
+MYB_MATH_TD2                              EQU $A9
+MYB_MATH_TD3                              EQU $B5
+MYB_MATH_TD4                              EQU $C1
 ;-- INT32 TO BCD
-MYB_MATH_I2B_BCD1                         EQU $CB
-MYB_MATH_I2B_BCD2                         EQU $CC
-MYB_MATH_I2B_BCD3                         EQU $CD
-MYB_MATH_I2B_BCD4                         EQU $CE
-MYB_MATH_I2B_BCD5                         EQU $CF
-MYB_MATH_I2B_INT1                         EQU $D0
-MYB_MATH_I2B_INT2                         EQU $D1
-MYB_MATH_I2B_INT3                         EQU $D2
-MYB_MATH_I2B_INT4                         EQU $D3
+MYB_MATH_I2B_BCD1                         EQU $CD
+MYB_MATH_I2B_BCD2                         EQU $CE
+MYB_MATH_I2B_BCD3                         EQU $CF
+MYB_MATH_I2B_BCD4                         EQU $D0
+MYB_MATH_I2B_BCD5                         EQU $D1
+MYB_MATH_I2B_INT1                         EQU $D2
+MYB_MATH_I2B_INT2                         EQU $D3
+MYB_MATH_I2B_INT3                         EQU $D4
+MYB_MATH_I2B_INT4                         EQU $D5
 
 ; FP ROUTINE AREAS 
 ; FP_A      (unpacked operand A)      5
@@ -144,3 +146,9 @@ MYB_MATH_PROMOTE_B                        EQU $01
 ;--
 MYB_MATH_OPERAND_A                        EQU $06
 MYB_MATH_OPERAND_B                        EQU $01
+;--
+MYB_MATH_FTD_DIGITS                       EQU $00
+MYB_MATH_FTD_ZERO                         EQU $01
+MYB_MATH_FTD_POS_INF                      EQU $02
+MYB_MATH_FTD_NEG_INF                      EQU $03
+MYB_MATH_FTD_NAN                          EQU $04

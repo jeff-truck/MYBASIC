@@ -4,3 +4,13 @@
 ;
 EXPR_EXIT_STACK                 EQU $01
 EXPR_EXIT_NOTHING               EQU $02
+
+; --------------------------------------------------
+;
+; EXPRESSION RETURN CODE EQUATES
+;
+EXPR_RC_OK                      EQU $00
+EXPR_RC_NEGATIVE                EQU $01
+EXPR_RC_OVER_255                EQU $02
+EXPR_RC_NOT_INT                 EQU $03
+EXPR_RC_NO_EXPR                 EQU $04

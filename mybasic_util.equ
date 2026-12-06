@@ -9,6 +9,7 @@ MMU_IO_DISABLE_MMU              EQU P6
 MMU_IO_LATCH_REG_PAGE           EQU P7
 
 MMU_NUL_ARG                     EQU $00
+MMU_END_ARG                     EQU $FF
 
 MMU_ARG_R0                      EQU $00
 MMU_ARG_R1                      EQU $10
@@ -43,3 +44,10 @@ MMU_PAGE_12                     EQU $0C
 MMU_PAGE_13                     EQU $0D
 MMU_PAGE_14                     EQU $0E  
 MMU_PAGE_15                     EQU $0F
+
+SAVE_REG_R10                    EQU $AA
+SAVE_REG_R11                    EQU $BB
+SAVE_REG_R12                    EQU $CC
+SAVE_REG_R13                    EQU $DD
+SAVE_REG_R14                    EQU $EE
+SAVE_REG_EOA                    EQU $00

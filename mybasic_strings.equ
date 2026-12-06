@@ -2,6 +2,10 @@
 ; STNG 007 : STRING SUPPORT - EQUATES
 ;
 
+; MAIN CELLS    0000 -> F7FF
+; TEMP CELLS    F800 -> FBFF
+; STAGING CELLS FC00 -> FFFF
+
 ; BLOCK LAYOUT (PAGE MYB_USR_DSTR_PG)
 STNG_BLK_LEN                    EQU $00   ; 1 BYTE, 1-255
 STNG_BLK_OWNER_H                EQU $01
@@ -19,3 +23,4 @@ STNG_RC_OK                      EQU $00
 STNG_RC_NO_ROOM                 EQU $01   ; ALLOC
 STNG_RC_EMPTY                   EQU $02   ; ALLOC LEN 0 / FREE OR SET_OWNER OF 0000
 STNG_RC_ALREADY_FREE            EQU $03   ; FREE
+STNG_RC_TOO_LONG                EQU $04
