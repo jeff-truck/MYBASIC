@@ -104,6 +104,10 @@ MYB_IW_DATA_WORK                EQU $2000
 ;-- DOS WORK AREAS
 MYB_DWA_DOS_INTERFACE           EQU $2100   ; 100 / 256
 MYB_DWA_BUFFER                  EQU $2200   ; 200 / 512
+;-- DOS CHANNEL RECORD BUFFERS
+MYB_IW_CHAN_TAB                 EQU $3000
+MYB_IW_REC_BUF                  EQU $3100
+MYB_IW_CHAN_BUF                 EQU $3200
 ;-- STACKS
 MYB_IW_BOCS                     EQU $E800   ; 800 / 2048
 MYB_IW_TOCS                     EQU $EFFF
@@ -209,6 +213,7 @@ MYB_CF_LCV1                               EQU $70
 MYB_CF_LCV2                               EQU $71
 ;--
 MYB_CF_OS_DOS_RC                          EQU $72
+MYB_CF_OS_DOS_SUB_RC                      EQU $73
 ;--
 MYB_CF_REG_STORE_PTR1                     EQU $EE
 MYB_CF_REG_STORE_PTR2                     EQU $EF
@@ -346,6 +351,10 @@ MYB_TK_MOD                      EQU $82
 MYB_TK_DATA                     EQU $83
 MYB_TK_READ                     EQU $84
 MYB_TK_RESTORE                  EQU $85
+MYB_TK_OPEN                     EQU $86
+MYB_TK_CLOSE                    EQU $87
+MYB_TK_EOF                      EQU $88
+MYB_TK_LINE                     EQU $89
 ;-- FUNCTIONS
 MYB_TK_FN_LEN                   EQU $30
 MYB_TK_FN_LEFT                  EQU $31
@@ -419,6 +428,7 @@ MYB_TK_ERROR                    EQU $B9
 MYB_TK_ERR                      EQU $BA
 MYB_TK_ERL                      EQU $BB
 ;--
+MYB_TK_SHELL                    EQU $FD
 MYB_TK_REM                      EQU $FE
 MYB_TK_END                      EQU $FF
 
@@ -443,7 +453,15 @@ MYB_ERR_PAR_UNEXP_CHAR          EQU $05
 MYB_ERR_PAR_MISSING_QUOTE       EQU $06
 
 MYB_ERR_OS_DOS_ERROR            EQU $10
+MYB_ERR_BAD_CHANNEL             EQU $11
+MYB_ERR_ALREADY_OPEN            EQU $12
+MYB_ERR_NOT_OPEN                EQU $13
+MYB_ERR_WRONG_MODE              EQU $14
+MYB_ERR_FILE_NOT_FOUND          EQU $15
+MYB_ERR_DISK_FULL               EQU $16
+MYB_ERR_EOF                     EQU $17
 
+MYB_ERR_NOT_IN_PROGRAM          EQU $B9
 MYB_ERR_SUB_OUT_RANGE           EQU $BA
 MYB_ERR_SUB_NBR_WRNG            EQU $BB
 MYB_ERR_ALRDY_DIMD_ARRAY        EQU $BC

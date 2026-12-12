@@ -16,6 +16,7 @@ V_DOS_008_SOFT                  EQU $1A   ; 1 = 900 RETURNS ON AN               
 DOS_008_MODE_UART               EQU $00
 DOS_008_MODE_COUNT              EQU $01
 DOS_008_MODE_FILE               EQU $02
+DOS_008_MODE_RECORD             EQU $03
 ;--
 DOS_008_FCB                     EQU $04
 DOS_008_SECTOR                  EQU $0200
@@ -25,6 +26,25 @@ L_OS_000_800_OS_CALL                      EQU $0800
 OSPG                                      EQU $00
 OSSTPG                                    EQU $01
 M_OS_CALL_SAVE_AREA                       EQU $C000
+
+; DOS GLOBAL REGISTERS
+R_DOS_009_LEN                   EQU R10   ; .0 RECORD LENGTH
+R_DOS_009_TARGET                EQU R11   ; CELL OR ELEMENT
+R_DOS_009_INFO                  EQU R12   ; .1 MODE, .0 CHANNEL
+R_DOS_009_PTR                   EQU R13   ; WORK PAGE
+R_DOS_009_LP                    EQU R14
+
+; DOS FIO VALUES
+FIO_CHANNELS                    EQU 9
+FIO_ENTRY_MODE                  EQU $00
+FIO_ENTRY_EOF                   EQU $01
+FIO_MODE_CLOSED                 EQU $00
+FIO_MODE_IN                     EQU 'I'
+FIO_MODE_OUT                    EQU 'O'
+FIO_DELIM                       EQU $00
+FIO_FCB_BASE                    EQU $04     ; FCB = n + 4
+FIO_PRINT_CHAN                  EQU MYB_IW_CHAN_TAB+0
+FIO_PRINT_COLUMN                EQU MYB_IW_CHAN_TAB+1
 
 ; ----------------------------------------------------------
 ;
@@ -75,6 +95,7 @@ CSA_CALL_DATA_P                           EQU $36
 CSA_CALL_DATA_H                           EQU $37
 CSA_CALL_DATA_L                           EQU $38
 CSA_RETURN_CD                             EQU $39
+CSA_SUB_RETURN_CD                         EQU $3A
 
 ; ----------------------------------------------------------
 ;
@@ -115,3 +136,20 @@ OS_000_READ_DYN_FILE                      EQU $35
 OS_000_CLOSE_FILE                         EQU $36
 OS_000_OPEN_RD_DYN_FILE                   EQU $37
 OS_000_ZAP_BUFFER                         EQU $38
+OS_000_OPEN_RD_SEQ_FILE                   EQU $39
+OS_000_OPEN_WR_SEQ_FILE                   EQU $3A
+OS_000_OPEN_WR_SEQ_RST_FILE               EQU $3B
+OS_000_READ_SEQ_FIXED                     EQU $3C
+OS_000_READ_SEQ_DELIM                     EQU $3D
+OS_000_WRITE_SEQ_FIXED                    EQU $3E
+OS_000_WRITE_SEQ_DELIM                    EQU $3F
+OS_000_BASIC_SHELL                        EQU $40
+
+; ----------------------------------------------------------
+;
+; OS / DOS ERROR CODES
+;
+OS_000_ERROR_FILE_NOT_FOUND               EQU $2B
+DOS_021_ERROR_NO_SPACE_LEFT               EQU $12
+DOS_021_ERROR_FILE_NOT_EXIST              EQU $14
+DOS_021_ERROR_EOF                         EQU $26
